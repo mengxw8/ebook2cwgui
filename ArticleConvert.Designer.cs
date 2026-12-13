@@ -97,7 +97,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(4, 58);
+            label2.Location = new Point(4, 54);
             label2.Name = "label2";
             label2.Size = new Size(80, 17);
             label2.TabIndex = 11;
@@ -106,7 +106,7 @@
             // inputFilePathTxb
             // 
             inputFilePathTxb.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            inputFilePathTxb.Location = new Point(8, 21);
+            inputFilePathTxb.Location = new Point(8, 26);
             inputFilePathTxb.Name = "inputFilePathTxb";
             inputFilePathTxb.Size = new Size(497, 23);
             inputFilePathTxb.TabIndex = 1;
@@ -114,7 +114,7 @@
             // inputFilePathBtn
             // 
             inputFilePathBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            inputFilePathBtn.Location = new Point(511, 21);
+            inputFilePathBtn.Location = new Point(511, 26);
             inputFilePathBtn.Name = "inputFilePathBtn";
             inputFilePathBtn.Size = new Size(89, 23);
             inputFilePathBtn.TabIndex = 3;
@@ -153,7 +153,7 @@
             // separatorTxb
             // 
             separatorTxb.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            separatorTxb.Location = new Point(78, 113);
+            separatorTxb.Location = new Point(88, 113);
             separatorTxb.Name = "separatorTxb";
             separatorTxb.Size = new Size(522, 23);
             separatorTxb.TabIndex = 22;
@@ -415,7 +415,7 @@
             // 
             // wordsLimitTxb
             // 
-            wordsLimitTxb.Location = new Point(156, 354);
+            wordsLimitTxb.Location = new Point(184, 354);
             wordsLimitTxb.Name = "wordsLimitTxb";
             wordsLimitTxb.Size = new Size(82, 23);
             wordsLimitTxb.TabIndex = 34;
@@ -431,7 +431,7 @@
             // 
             // timeLimitTxb
             // 
-            timeLimitTxb.Location = new Point(158, 387);
+            timeLimitTxb.Location = new Point(184, 387);
             timeLimitTxb.Name = "timeLimitTxb";
             timeLimitTxb.Size = new Size(82, 23);
             timeLimitTxb.TabIndex = 38;
@@ -471,7 +471,7 @@
             // 
             // parametersTxb
             // 
-            parametersTxb.Location = new Point(83, 414);
+            parametersTxb.Location = new Point(88, 414);
             parametersTxb.Name = "parametersTxb";
             parametersTxb.Size = new Size(511, 23);
             parametersTxb.TabIndex = 40;
@@ -501,7 +501,7 @@
             // 
             linkLabel1.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             linkLabel1.AutoSize = true;
-            linkLabel1.Location = new Point(406, 485);
+            linkLabel1.Location = new Point(406, 478);
             linkLabel1.Name = "linkLabel1";
             linkLabel1.Size = new Size(164, 17);
             linkLabel1.TabIndex = 43;
