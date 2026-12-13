@@ -686,7 +686,7 @@ group => group.Value // 取最后一个值（覆盖冲突键）
         }
         private void SpeetBox_ValueChanged(object sender, EventArgs e)
         {
-            checkAnserSpeed.Value = speetBox.Value + 2;
+            checkAnserSpeed.Value = Math.Clamp(speetBox.Value + 2, checkAnserSpeed.Minimum, checkAnserSpeed.Maximum);
             morseConfig = MorseConfig.Create(Convert.ToInt32(speetBox.Value));
             morsePlayer.UpdateConfig(morseConfig);
         }

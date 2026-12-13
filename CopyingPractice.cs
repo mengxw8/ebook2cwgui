@@ -683,7 +683,7 @@ namespace CW
         }
         private void SpeetBox_ValueChanged(object sender, EventArgs e)
         {
-            checkAnserSpeed.Value = speetBox.Value + 2;
+            checkAnserSpeed.Value = Math.Clamp(speetBox.Value + 2, checkAnserSpeed.Minimum, checkAnserSpeed.Maximum);
             player?.UpdateConfig(MorseConfig.Create(Convert.ToInt16(speetBox.Value),waveList.Text));
             //
         }
