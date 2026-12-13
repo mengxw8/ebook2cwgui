@@ -116,9 +116,9 @@
             // 
             // SaveBtn
             // 
-            SaveBtn.Location = new Point(697, 22);
+            SaveBtn.Location = new Point(697, 18);
             SaveBtn.Name = "SaveBtn";
-            SaveBtn.Size = new Size(75, 23);
+            SaveBtn.Size = new Size(75, 32);
             SaveBtn.TabIndex = 2;
             SaveBtn.Text = "应用";
             SaveBtn.UseVisualStyleBackColor = true;
