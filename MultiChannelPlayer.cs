@@ -35,12 +35,14 @@ namespace CW
         private bool fittingColumns;
         private PlayState state = PlayState.Stopped;
 
+        /// <summary>初始化播放器和默认通道（无参数，无返回值）。</summary>
         public MultiChannelPlayer()
         {
             InitializeComponent();
             if (IsInDesigner)
                 return;
 
+            viewport.Layout += LayoutViewport;
             mixer = new MultiChannelMixer();
             waveOut = new WaveOutEvent();
             groupTimer = new System.Windows.Forms.Timer { Interval = 200 };
@@ -54,6 +56,26 @@ namespace CW
             channelList.Items[0].Selected = true;
             UpdateTransport();
             Shown += (_, _) => FitChannelColumns();
+        }
+
+        /// <summary>首次加载时将窗口限制在屏幕工作区内，无返回值。</summary>
+        /// <param name="e">窗体加载事件数据。</param>
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            Rectangle area = Screen.FromControl(Owner ?? this).WorkingArea;
+            MinimumSize = new Size(Math.Min(MinimumSize.Width, area.Width), Math.Min(MinimumSize.Height, area.Height));
+            Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
+            Location = new Point(Math.Clamp(Left, area.Left, Math.Max(area.Left, area.Right - Width)),
+                Math.Clamp(Top, area.Top, Math.Max(area.Top, area.Bottom - Height)));
+        }
+
+        /// <summary>让主体填满可见区域，低于缩放后的最小尺寸时保留滚动范围，无返回值。</summary>
+        /// <param name="sender">滚动面板。</param>
+        /// <param name="e">布局事件数据。</param>
+        private void LayoutViewport(object? sender, LayoutEventArgs e)
+        {
+            mainLayout.Size = viewport.ClientSize;
         }
 
         private bool IsInDesigner => LicenseManager.UsageMode == LicenseUsageMode.Designtime || DesignMode;

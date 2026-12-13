@@ -2,6 +2,7 @@ namespace CW
 {
     partial class MultiChannelPlayer
     {
+        /// <summary>创建控件并配置滚动和操作区布局（无参数，无返回值）。</summary>
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MultiChannelPlayer));
@@ -12,6 +13,7 @@ namespace CW
             encodingColumn = new ColumnHeader();
             volumeColumn = new ColumnHeader();
             currentGroupColumn = new ColumnHeader();
+            viewport = new Panel();
             mainLayout = new TableLayoutPanel();
             channelGroup = new GroupBox();
             channelList = new ListView();
@@ -64,7 +66,7 @@ namespace CW
             noiseCheck = new CheckBox();
             encodingBtn = new Button();
             sourceHintLabel = new Label();
-            bottomPanel = new Panel();
+            bottomPanel = new FlowLayoutPanel();
             statusLabel = new Label();
             transportButtons = new FlowLayoutPanel();
             playBtn = new Button();
@@ -75,6 +77,7 @@ namespace CW
             openBtn = new Button();
             saveBtn = new Button();
             exportBtn = new Button();
+            viewport.SuspendLayout();
             mainLayout.SuspendLayout();
             channelGroup.SuspendLayout();
             channelButtons.SuspendLayout();
@@ -144,7 +147,7 @@ namespace CW
             mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
             mainLayout.Controls.Add(channelGroup, 0, 0);
             mainLayout.Controls.Add(editorGroup, 1, 0);
-            mainLayout.Dock = DockStyle.Fill;
+            mainLayout.MinimumSize = new Size(1120, 540);
             mainLayout.ForeColor = SystemColors.ControlText;
             mainLayout.Location = new Point(0, 0);
             mainLayout.Name = "mainLayout";
@@ -868,21 +871,24 @@ namespace CW
             // bottomPanel
             // 
             bottomPanel.BackColor = Color.FromArgb(255, 255, 255);
-            bottomPanel.Controls.Add(statusLabel);
+            bottomPanel.AutoSize = true;
+            bottomPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             bottomPanel.Controls.Add(transportButtons);
             bottomPanel.Controls.Add(presetButtons);
+            bottomPanel.Controls.Add(statusLabel);
             bottomPanel.Dock = DockStyle.Bottom;
             bottomPanel.ForeColor = SystemColors.ControlText;
             bottomPanel.Location = new Point(0, 888);
             bottomPanel.Name = "bottomPanel";
-            bottomPanel.Padding = new Padding(16, 10, 16, 10);
+            bottomPanel.Padding = new Padding(12, 0, 12, 8);
             bottomPanel.Size = new Size(1440, 72);
             bottomPanel.TabIndex = 1;
             // 
             // statusLabel
             // 
             statusLabel.BackColor = Color.FromArgb(255, 255, 255);
-            statusLabel.Dock = DockStyle.Fill;
+            statusLabel.AutoSize = true;
+            statusLabel.Margin = new Padding(0, 16, 0, 8);
             statusLabel.ForeColor = SystemColors.ControlText;
             statusLabel.Location = new Point(448, 10);
             statusLabel.Name = "statusLabel";
@@ -900,7 +906,7 @@ namespace CW
             transportButtons.Controls.Add(pauseBtn);
             transportButtons.Controls.Add(stopBtn);
             transportButtons.Controls.Add(replayBtn);
-            transportButtons.Dock = DockStyle.Left;
+            transportButtons.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             transportButtons.ForeColor = SystemColors.ControlText;
             transportButtons.Location = new Point(16, 10);
             transportButtons.Name = "transportButtons";
@@ -964,7 +970,7 @@ namespace CW
             presetButtons.Controls.Add(openBtn);
             presetButtons.Controls.Add(saveBtn);
             presetButtons.Controls.Add(exportBtn);
-            presetButtons.Dock = DockStyle.Right;
+            presetButtons.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             presetButtons.ForeColor = SystemColors.ControlText;
             presetButtons.Location = new Point(1076, 10);
             presetButtons.Name = "presetButtons";
@@ -1015,16 +1021,21 @@ namespace CW
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(245, 247, 250);
             ClientSize = new Size(1440, 960);
-            Controls.Add(mainLayout);
+            viewport.AutoScroll = true;
+            viewport.Dock = DockStyle.Fill;
+            viewport.Name = "viewport";
+            viewport.Controls.Add(mainLayout);
+            Controls.Add(viewport);
             Controls.Add(bottomPanel);
             Font = new Font("Microsoft YaHei UI", 9F);
             ForeColor = SystemColors.ControlText;
             Icon = (Icon)resources.GetObject("$this.Icon");
-            MinimumSize = new Size(1280, 860);
+            MinimumSize = new Size(500, 360);
             Name = "MultiChannelPlayer";
             StartPosition = FormStartPosition.CenterParent;
             Text = "多路播放";
             mainLayout.ResumeLayout(false);
+            viewport.ResumeLayout(false);
             channelGroup.ResumeLayout(false);
             channelButtons.ResumeLayout(false);
             editorGroup.ResumeLayout(false);
@@ -1060,6 +1071,7 @@ namespace CW
         private ColumnHeader encodingColumn = null!;
         private ColumnHeader volumeColumn = null!;
         private ColumnHeader currentGroupColumn = null!;
+        private Panel viewport = null!;
         private TableLayoutPanel mainLayout = null!;
         private GroupBox channelGroup = null!;
         private ListView channelList = null!;
@@ -1112,7 +1124,7 @@ namespace CW
         private CheckBox noiseCheck = null!;
         private Button encodingBtn = null!;
         private Label sourceHintLabel = null!;
-        private Panel bottomPanel = null!;
+        private FlowLayoutPanel bottomPanel = null!;
         private FlowLayoutPanel presetButtons = null!;
         private Button openBtn = null!;
         private Button saveBtn = null!;
