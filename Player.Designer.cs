@@ -295,10 +295,12 @@
             // 
             // FilePathLbl
             // 
-            FilePathLbl.AutoSize = true;
-            FilePathLbl.Location = new Point(148, 20);
+            FilePathLbl.AutoSize = false;
+            FilePathLbl.AutoEllipsis = true;
+            FilePathLbl.UseMnemonic = false;
+            FilePathLbl.Location = new Point(170, 19);
             FilePathLbl.Name = "FilePathLbl";
-            FilePathLbl.Size = new Size(44, 17);
+            FilePathLbl.Size = new Size(415, 23);
             FilePathLbl.TabIndex = 14;
             FilePathLbl.Text = "未选择";
             // 
