@@ -62,9 +62,9 @@
             // cleanBtn
             // 
             cleanBtn.Font = new Font("Microsoft YaHei UI", 12F);
-            cleanBtn.Location = new Point(955, 42);
+            cleanBtn.Location = new Point(17, 35);
             cleanBtn.Name = "cleanBtn";
-            cleanBtn.Size = new Size(102, 28);
+            cleanBtn.Size = new Size(110, 38);
             cleanBtn.TabIndex = 4;
             cleanBtn.Text = "清空历史";
             cleanBtn.UseVisualStyleBackColor = true;
