@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -30,7 +32,8 @@ jobs:
       - name: Zip packages
         shell: pwsh
         run: |
-          $version = "${{ github.ref_name }}".TrimStart("vV")
+          if ($env:GITHUB_REF_NAME -cnotmatch '\Av[0-9]+(?:\.[0-9]+){1,3}(?:[-+][0-9A-Za-z.-]+)?\z') { throw "Invalid release tag" }
+          $version = $env:GITHUB_REF_NAME.Substring(1)
           Compress-Archive -Path "publish/framework-dependent/*" -DestinationPath "CW_${version}_x64_framework-dependent.zip" -Force
           Compress-Archive -Path "publish/self-contained/*" -DestinationPath "CW_${version}_x64_self-contained.zip" -Force
 
@@ -40,7 +43,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:GITHUB_REF_NAME
           $version = $tag.TrimStart("vV")
           gh release view $tag
           if ($LASTEXITCODE -ne 0) {

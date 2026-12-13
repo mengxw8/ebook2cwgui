@@ -8,7 +8,8 @@ namespace CW
     {
         public required Version Version { get; init; }
         public required string VersionText { get; init; }
-        public required string Url { get; init; }
+        // 仅从已解析的版本构造官方发布地址，不信任订阅或缓存提供的链接。
+        public string Url => $"https://github.com/mengxw8/ebook2cwgui/releases/tag/v{Version}";
         public string? Notes { get; init; }
     }
 
@@ -55,17 +56,10 @@ namespace CW
             if (string.IsNullOrWhiteSpace(title) || !TryParseVersion(title, out var latest))
                 return null;
 
-            var url = entry.Elements(Atom + "link")
-                .FirstOrDefault(link => (string?)link.Attribute("rel") == "alternate")
-                ?.Attribute("href")?.Value;
-            if (string.IsNullOrWhiteSpace(url))
-                url = "https://github.com/mengxw8/ebook2cwgui/releases";
-
             return new ReleaseInfo
             {
                 Version = latest,
                 VersionText = title.StartsWith("v", StringComparison.OrdinalIgnoreCase) ? title : "v" + title,
-                Url = url,
             };
         }
 
@@ -74,7 +68,7 @@ namespace CW
 
         private static ReleaseInfo? NewerThanCurrent(UpdateCheckCache? cache)
         {
-            if (cache == null || string.IsNullOrWhiteSpace(cache.VersionText) || string.IsNullOrWhiteSpace(cache.Url))
+            if (cache == null || string.IsNullOrWhiteSpace(cache.VersionText))
                 return null;
             if (!TryParseVersion(cache.VersionText, out var version) || version <= CurrentVersion)
                 return null;
@@ -82,7 +76,6 @@ namespace CW
             {
                 Version = version,
                 VersionText = cache.VersionText,
-                Url = cache.Url,
             };
         }
 
@@ -124,7 +117,6 @@ namespace CW
                 {
                     CheckedAt = DateTimeOffset.UtcNow,
                     VersionText = latest?.VersionText,
-                    Url = latest?.Url,
                 };
                 File.WriteAllText(CachePath, JsonConvert.SerializeObject(cache));
             }
@@ -138,7 +130,6 @@ namespace CW
         {
             public DateTimeOffset CheckedAt { get; set; }
             public string? VersionText { get; set; }
-            public string? Url { get; set; }
         }
     }
 }
