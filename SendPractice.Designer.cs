@@ -442,10 +442,10 @@
             // 
             // exportBtn
             // 
-            exportBtn.Location = new Point(333, 110);
+            exportBtn.Location = new Point(333, 123);
             exportBtn.Margin = new Padding(5, 4, 5, 4);
             exportBtn.Name = "exportBtn";
-            exportBtn.Size = new Size(118, 32);
+            exportBtn.Size = new Size(118, 42);
             exportBtn.TabIndex = 59;
             exportBtn.Text = "导出";
             exportBtn.UseVisualStyleBackColor = true;
@@ -475,20 +475,20 @@
             // 
             // submitAnswerBtn
             // 
-            submitAnswerBtn.Location = new Point(333, 69);
+            submitAnswerBtn.Location = new Point(333, 77);
             submitAnswerBtn.Margin = new Padding(5, 4, 5, 4);
             submitAnswerBtn.Name = "submitAnswerBtn";
-            submitAnswerBtn.Size = new Size(118, 32);
+            submitAnswerBtn.Size = new Size(118, 42);
             submitAnswerBtn.TabIndex = 49;
             submitAnswerBtn.Text = "提交答案";
             submitAnswerBtn.UseVisualStyleBackColor = true;
             // 
             // startBtn
             // 
-            startBtn.Location = new Point(333, 28);
+            startBtn.Location = new Point(333, 31);
             startBtn.Margin = new Padding(5, 4, 5, 4);
             startBtn.Name = "startBtn";
-            startBtn.Size = new Size(118, 32);
+            startBtn.Size = new Size(118, 42);
             startBtn.TabIndex = 6;
             startBtn.Text = "生成报文";
             startBtn.UseVisualStyleBackColor = true;
@@ -516,10 +516,10 @@
             // 
             // stopBtn
             // 
-            stopBtn.Location = new Point(9, 189);
+            stopBtn.Location = new Point(9, 215);
             stopBtn.Margin = new Padding(5, 4, 5, 4);
             stopBtn.Name = "stopBtn";
-            stopBtn.Size = new Size(118, 32);
+            stopBtn.Size = new Size(118, 42);
             stopBtn.TabIndex = 68;
             stopBtn.Text = "停止";
             stopBtn.UseVisualStyleBackColor = true;
@@ -690,7 +690,7 @@
             groupBox5.Margin = new Padding(5, 4, 5, 4);
             groupBox5.Name = "groupBox5";
             groupBox5.Padding = new Padding(5, 4, 5, 4);
-            groupBox5.Size = new Size(138, 234);
+            groupBox5.Size = new Size(138, 268);
             groupBox5.TabIndex = 2;
             groupBox5.TabStop = false;
             groupBox5.Text = "播放控制";
@@ -698,10 +698,10 @@
             // rePlayBtn
             // 
             rePlayBtn.Enabled = false;
-            rePlayBtn.Location = new Point(9, 150);
+            rePlayBtn.Location = new Point(9, 169);
             rePlayBtn.Margin = new Padding(5, 4, 5, 4);
             rePlayBtn.Name = "rePlayBtn";
-            rePlayBtn.Size = new Size(118, 32);
+            rePlayBtn.Size = new Size(118, 42);
             rePlayBtn.TabIndex = 67;
             rePlayBtn.Text = "重播";
             rePlayBtn.UseVisualStyleBackColor = true;
@@ -710,10 +710,10 @@
             // continuePlayBtn
             // 
             continuePlayBtn.Enabled = false;
-            continuePlayBtn.Location = new Point(9, 110);
+            continuePlayBtn.Location = new Point(9, 123);
             continuePlayBtn.Margin = new Padding(5, 4, 5, 4);
             continuePlayBtn.Name = "continuePlayBtn";
-            continuePlayBtn.Size = new Size(118, 32);
+            continuePlayBtn.Size = new Size(118, 42);
             continuePlayBtn.TabIndex = 62;
             continuePlayBtn.Text = "继续播放";
             continuePlayBtn.UseVisualStyleBackColor = true;
@@ -722,10 +722,10 @@
             // pauseBtn
             // 
             pauseBtn.Enabled = false;
-            pauseBtn.Location = new Point(9, 71);
+            pauseBtn.Location = new Point(9, 77);
             pauseBtn.Margin = new Padding(5, 4, 5, 4);
             pauseBtn.Name = "pauseBtn";
-            pauseBtn.Size = new Size(118, 32);
+            pauseBtn.Size = new Size(118, 42);
             pauseBtn.TabIndex = 55;
             pauseBtn.Text = "暂停播放";
             pauseBtn.UseVisualStyleBackColor = true;
@@ -736,7 +736,7 @@
             clearAnswerBtn.Location = new Point(9, 31);
             clearAnswerBtn.Margin = new Padding(5, 4, 5, 4);
             clearAnswerBtn.Name = "clearAnswerBtn";
-            clearAnswerBtn.Size = new Size(118, 32);
+            clearAnswerBtn.Size = new Size(118, 42);
             clearAnswerBtn.TabIndex = 46;
             clearAnswerBtn.Text = "清空答案";
             clearAnswerBtn.UseVisualStyleBackColor = true;
@@ -1105,7 +1105,7 @@
             groupBox8.Margin = new Padding(5, 4, 5, 4);
             groupBox8.Name = "groupBox8";
             groupBox8.Padding = new Padding(5, 4, 5, 4);
-            groupBox8.Size = new Size(459, 156);
+            groupBox8.Size = new Size(459, 176);
             groupBox8.TabIndex = 64;
             groupBox8.TabStop = false;
             groupBox8.Text = "报文控制";

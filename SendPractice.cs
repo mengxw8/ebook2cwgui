@@ -74,9 +74,6 @@ namespace CW
         public SendPractice()
         {
             InitializeComponent();
-            PracticeButtonLayout.UseCompactHeight(
-                startBtn, submitAnswerBtn, exportBtn, clearAnswerBtn,
-                pauseBtn, continuePlayBtn, rePlayBtn, stopBtn);
             answerLabels.AddRange([answerLbl1, answerLbl2, answerLbl3, answerLbl4, answerLbl5, answerLbl6]);
             inputList.AddRange([replicationBox1, replicationBox2, replicationBox3, replicationBox4, replicationBox5, replicationBox6]);
             // Scale 会先改变窗体尺寸，再缩放子控件。等布局恢复后统一计算最终边界。
