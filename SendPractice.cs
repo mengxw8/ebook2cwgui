@@ -70,6 +70,7 @@ namespace CW
             }
         }
 
+        /// <summary>初始化拍发控件和输入环境。无参数，无返回值。</summary>
         public SendPractice()
         {
             InitializeComponent();
@@ -78,9 +79,9 @@ namespace CW
                 pauseBtn, continuePlayBtn, rePlayBtn, stopBtn);
             answerLabels.AddRange([answerLbl1, answerLbl2, answerLbl3, answerLbl4, answerLbl5, answerLbl6]);
             inputList.AddRange([replicationBox1, replicationBox2, replicationBox3, replicationBox4, replicationBox5, replicationBox6]);
-            Layout += (_, _) => UpdateReplicationWidths();
-            groupBox4.SizeChanged += (_, _) => UpdateReplicationWidths();
-            UpdateReplicationWidths();
+            // Scale 会先改变窗体尺寸，再缩放子控件。等布局恢复后统一计算最终边界。
+            Layout += PracticeLayoutChanged;
+            UpdatePracticeLayout();
             timer2.Interval = 20; // 界面最多每秒刷新 50 次，给音频线程留出调度时间。
             sendBtn.MouseCaptureChanged += (_, _) =>
             {
@@ -146,14 +147,15 @@ namespace CW
         //上一次播放的音频文件路径
         string lastBookPath = "";
         //用来装生成的图形
-        private readonly static ConcurrentQueue<Bitmap> bitmapQueue = new(); // 双缓冲队列
+        private readonly ConcurrentQueue<Bitmap> bitmapQueue = new(); // 双缓冲队列
         //用来装敲过的莫尔斯电码字符
-        private readonly static ConcurrentQueue<char> codeQueue = new();
+        private readonly ConcurrentQueue<char> codeQueue = new();
         //用来装解析出来的答案
-        private readonly static ConcurrentQueue<char> inputQueue = new();
-        private readonly static StringBuilder inputBuilde = new();
+        private readonly ConcurrentQueue<char> inputQueue = new();
+        private readonly StringBuilder inputBuilde = new();
         //当前帧
-        private static Bitmap? bitmap;
+        private readonly object bitmapLock = new();
+        private Bitmap? bitmap;
         //是否严格解析
         private static bool isStrict = false;
         //用来显示参考文本的label
@@ -551,6 +553,11 @@ namespace CW
             {
                 Directory.Delete(Path.GetDirectoryName(lastBookPath) ?? "", true);
             }
+            bitmap?.Dispose();
+            bitmap = null;
+            while (bitmapQueue.TryDequeue(out var pending)) pending.Dispose();
+            visualizedBox.Image?.Dispose();
+            visualizedBox.Image = null;
             playerWave?.Stop();
             playerWave?.Dispose();
             transmitWave?.Stop();
@@ -718,8 +725,8 @@ namespace CW
             Assembly currentAssembly = Assembly.GetExecutingAssembly();
             Version version = currentAssembly.GetName().Version ?? new Version(1, 0, 0, 0);
             this.Text = this.Text + " V" + version;
-            //初始化画布
-            bitmap = new Bitmap(visualizedBox.Width, visualizedBox.Height);
+            UpdatePracticeLayout();
+            VisualizedBox_SizeChanged(visualizedBox, EventArgs.Empty);
             //初始化声音
             //初始化播放器
             player = new MorsePlayer(Convert.ToInt32(toneBox.Value),  MorseConfig.Create( Convert.ToInt32(speedBox.Value)));
@@ -844,38 +851,42 @@ namespace CW
                 {
                     inputQueue.Enqueue(' ');
                 }
-                Bitmap map = new(bitmap!.Width, bitmap.Height);
-                using (Graphics g = Graphics.FromImage(map))
+                lock (bitmapLock)
                 {
-                    // 将原图像绘制到新图像中，向左平移指定偏移量
-                    g.DrawImage(bitmap, -drawWidth, 0);
-                    //水平位置
-                    var horizontalPosition = (bitmap.Height / 2) - 10;
-
-                    using (Pen pen = new(color, 5)) // 2是线条的宽度
+                    if (bitmap == null) return;
+                    Bitmap map = new(bitmap.Width, bitmap.Height);
+                    using (Graphics g = Graphics.FromImage(map))
                     {
+                        // 将原图像绘制到新图像中，向左平移指定偏移量
+                        g.DrawImage(bitmap, -drawWidth, 0);
+                        //水平位置
+                        var horizontalPosition = (bitmap.Height / 2) - 10;
 
-                        // 绘制竖线
-                        // 参数分别为：x1, y1, x2, y2，表示线条的起点和终点
-                        g.DrawLine(pen, bitmap.Width - drawWidth, horizontalPosition, bitmap.Width, horizontalPosition);
+                        using (Pen pen = new(color, 5)) // 2是线条的宽度
+                        {
+
+                            // 绘制竖线
+                            // 参数分别为：x1, y1, x2, y2，表示线条的起点和终点
+                            g.DrawLine(pen, bitmap.Width - drawWidth, horizontalPosition, bitmap.Width, horizontalPosition);
+
+                        }
+                        //写字
+                        if (str != ' ')
+                        {
+                            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                            // 设置文本要绘制的位置
+                            Point position = new(bitmap.Width - 25, horizontalPosition + 15);
+
+                            g.DrawString(str.ToString(), font, Brushes.Black, position);
+
+
+                        }
 
                     }
-                    //写字
-                    if (str != ' ')
-                    {
-                        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                        // 设置文本要绘制的位置
-                        Point position = new(bitmap.Width - 25, horizontalPosition + 15);
-
-                        g.DrawString(str.ToString(), font, Brushes.Black, position);
-
-
-                    }
-
+                    bitmap.Dispose();
+                    bitmap = map;
+                    bitmapQueue.Enqueue((Bitmap)bitmap.Clone());
                 }
-                bitmap.Dispose();
-                bitmap = map;
-                bitmapQueue.Enqueue((Bitmap)bitmap.Clone());
 
             }
         }
@@ -1068,21 +1079,72 @@ namespace CW
                 sineWaveProvider?.SetFrequency(frequency);
         }
 
-        private void UpdateReplicationWidths()
+        /// <summary>窗口、字体或 DPI 改变后重新布局。无返回值。</summary>
+        /// <param name="sender">触发变化的窗体。</param>
+        /// <param name="e">布局变化事件数据。</param>
+        private void PracticeLayoutChanged(object? sender, EventArgs e) => UpdatePracticeLayout();
+
+        /// <summary>设置区独立滚动，波形和发送键固定在报文上方。无参数，无返回值。</summary>
+        private void UpdatePracticeLayout()
         {
-            // 初始窗体可能被屏幕工作区限制，不能依赖设计器的锚定宽度。
-            groupBox4.Size = new Size(Math.Max(0, ClientSize.Width - groupBox4.Left * 2), Math.Max(0, ClientSize.Height - groupBox4.Top - 5));
+            if (WindowState == FormWindowState.Minimized || ClientSize.Width <= 0) return;
+            int gap = LogicalToDeviceUnits(5);
+            int width = ClientSize.Width - gap * 2;
+            settingsPanel.SuspendLayout();
+            try
+            {
+                // 按标签实际右缘排列时值字段，避免缩放后的舍入误差累积。
+                speedBox.Left = label1.Right + gap;
+                label2.Left = speedBox.Right + gap;
+                toneBox.Left = label2.Right + gap;
+                bgmCbx.Left = toneBox.Right + gap;
+                groupBox3.Width = Math.Max(groupBox8.Width, bgmCbx.Right + gap);
+                int x = gap;
+                Control[] fields = [label5, sendSpeedTxb, label6, label9, sendDiLength, label8,
+                    label11, sendDaLength, label10, label13, keyInterval, label12, label15,
+                    charInterval, label14, label17, sendToneBox, label16, strictCbx];
+                foreach (var field in fields)
+                {
+                    field.Left = x;
+                    x = field.Right + gap;
+                }
+                groupBox7.Width = Math.Max(x, timingAnalysisBtn.Right + gap);
+                var offset = settingsPanel.AutoScrollPosition;
+                groupBox1.Location = new Point(offset.X + gap, offset.Y);
+                groupBox2.Location = new Point(groupBox1.Left, groupBox1.Bottom + gap);
+                groupBox3.Location = new Point(groupBox1.Right + gap, offset.Y);
+                groupBox8.Location = new Point(groupBox3.Left, groupBox3.Bottom + gap);
+                groupBox5.Location = new Point(groupBox3.Right + gap, offset.Y);
+                groupBox7.Location = new Point(groupBox5.Right + gap, offset.Y);
+                int settingsHeight = Math.Max(groupBox8.Bottom, groupBox2.Bottom) - offset.Y + gap;
+                if (groupBox7.Right - offset.X > ClientSize.Width) settingsHeight += SystemInformation.HorizontalScrollBarHeight;
+                settingsPanel.SetBounds(0, 0, ClientSize.Width, Math.Min(settingsHeight, ClientSize.Height / 2));
+            }
+            finally { settingsPanel.ResumeLayout(); }
+
+            int waveHeight = Math.Max(Font.Height * 4, sendBtn.Font.Height * 2 + gap);
+            int buttonWidth = Math.Min(width / 2, Math.Max(LogicalToDeviceUnits(110), sendBtn.PreferredSize.Width));
+            sendBtn.SetBounds(ClientSize.Width - gap - buttonWidth, settingsPanel.Bottom + gap, buttonWidth, waveHeight);
+            groupBox6.SetBounds(gap, sendBtn.Top, width - buttonWidth - gap, waveHeight);
+            visualizedBox.Bounds = groupBox6.DisplayRectangle;
+            int top = sendBtn.Bottom + gap;
+            groupBox4.SetBounds(gap, top, width, Math.Max(0, ClientSize.Height - top - gap));
             ReflowMessage();
         }
 
-        private void SendPractice_SizeChanged(object sender, EventArgs e)
+        /// <summary>根据波形控件尺寸安全替换绘图线程使用的位图。无返回值。</summary>
+        /// <param name="sender">波形控件。</param>
+        /// <param name="e">大小变化事件数据。</param>
+        private void VisualizedBox_SizeChanged(object? sender, EventArgs e)
         {
-            bitmap?.Dispose();
-            if (visualizedBox.Width > 0 && visualizedBox.Height > 0)
+            Size size = visualizedBox.ClientSize;
+            if (size.Width <= 0 || size.Height <= 0) return;
+            lock (bitmapLock)
             {
-                bitmap = new Bitmap(visualizedBox.Width, visualizedBox.Height);
+                if (bitmap?.Size == size) return;
+                bitmap?.Dispose();
+                bitmap = new Bitmap(size.Width, size.Height);
             }
-
         }
 
         private void VolumeTrackBar_ValueChanged(object sender, EventArgs e)

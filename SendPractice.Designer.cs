@@ -539,7 +539,7 @@
             rowsPanel.Controls.Add(answerLbl2);
             rowsPanel.Controls.Add(replicationBox1);
             rowsPanel.Controls.Add(answerLbl1);
-            groupBox4.Location = new Point(9, 286);
+            groupBox4.Location = new Point(9, 405);
             groupBox4.Margin = new Padding(5, 4, 5, 4);
             groupBox4.Name = "groupBox4";
             groupBox4.Padding = new Padding(5, 4, 5, 4);
@@ -744,9 +744,8 @@
             // 
             // sendBtn
             // 
-            sendBtn.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             sendBtn.Font = new Font("Microsoft YaHei UI", 15F, FontStyle.Bold);
-            sendBtn.Location = new Point(2821, 135);
+            sendBtn.Location = new Point(2816, 286);
             sendBtn.Margin = new Padding(5, 4, 5, 4);
             sendBtn.Name = "sendBtn";
             sendBtn.Size = new Size(167, 102);
@@ -772,7 +771,7 @@
             visualizedBox.Location = new Point(5, 27);
             visualizedBox.Margin = new Padding(5, 4, 5, 4);
             visualizedBox.Name = "visualizedBox";
-            visualizedBox.Size = new Size(1394, 75);
+            visualizedBox.Size = new Size(2789, 75);
             visualizedBox.SizeMode = PictureBoxSizeMode.StretchImage;
             visualizedBox.TabIndex = 29;
             visualizedBox.TabStop = false;
@@ -785,13 +784,12 @@
             // 
             // groupBox6
             // 
-            groupBox6.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             groupBox6.Controls.Add(visualizedBox);
-            groupBox6.Location = new Point(1584, 3);
+            groupBox6.Location = new Point(9, 286);
             groupBox6.Margin = new Padding(5, 4, 5, 4);
             groupBox6.Name = "groupBox6";
             groupBox6.Padding = new Padding(5, 4, 5, 4);
-            groupBox6.Size = new Size(1403, 110);
+            groupBox6.Size = new Size(2798, 110);
             groupBox6.TabIndex = 3;
             groupBox6.TabStop = false;
             groupBox6.Text = "可视化";
@@ -1117,24 +1115,22 @@
             AutoScaleDimensions = new SizeF(11F, 24F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(2992, 1470);
-            Controls.Add(groupBox3);
-            Controls.Add(groupBox7);
-            Controls.Add(groupBox6);
-            Controls.Add(groupBox8);
-            Controls.Add(sendBtn);
-            Controls.Add(groupBox5);
+            settingsPanel.AutoScroll = true;
+            settingsPanel.Controls.AddRange([groupBox1, groupBox2, groupBox3, groupBox8, groupBox5, groupBox7]);
+            settingsPanel.Size = new Size(2992, 280);
+            Controls.Add(settingsPanel);
             rowsPanel.AutoScroll = true;
             rowsPanel.Dock = DockStyle.Fill;
             groupBox4.Controls.Add(rowsPanel);
+            Controls.Add(groupBox6);
+            Controls.Add(sendBtn);
             Controls.Add(groupBox4);
-            Controls.Add(groupBox2);
-            Controls.Add(groupBox1);
             Margin = new Padding(5, 4, 5, 4);
             Name = "SendPractice";
             Text = "拍发练习";
             FormClosed += CopyingPractice_FormClosed;
             Load += CopyingPractice_Load;
-            SizeChanged += SendPractice_SizeChanged;
+            visualizedBox.SizeChanged += VisualizedBox_SizeChanged;
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             groupBox2.ResumeLayout(false);
@@ -1202,6 +1198,7 @@
         private Label answerLbl1;
         private RichTextBox replicationBox1;
         private Button sendBtn;
+        private readonly Panel settingsPanel = new();
         private readonly Panel rowsPanel = new();
         private Button timingAnalysisBtn;
         private PictureBox visualizedBox;
