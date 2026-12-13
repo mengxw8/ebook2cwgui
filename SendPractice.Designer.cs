@@ -438,7 +438,7 @@
             label4.Name = "label4";
             label4.Size = new Size(120, 24);
             label4.TabIndex = 58;
-            label4.Text = "数量(个/组)：";
+            label4.Text = "每组个数：";
             // 
             // exportBtn
             // 
