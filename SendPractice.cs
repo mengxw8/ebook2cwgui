@@ -76,6 +76,8 @@ namespace CW
             PracticeButtonLayout.UseCompactHeight(
                 startBtn, submitAnswerBtn, exportBtn, clearAnswerBtn,
                 pauseBtn, continuePlayBtn, rePlayBtn, stopBtn);
+            answerLabels.AddRange([answerLbl1, answerLbl2, answerLbl3, answerLbl4, answerLbl5, answerLbl6]);
+            inputList.AddRange([replicationBox1, replicationBox2, replicationBox3, replicationBox4, replicationBox5, replicationBox6]);
             Layout += (_, _) => UpdateReplicationWidths();
             groupBox4.SizeChanged += (_, _) => UpdateReplicationWidths();
             UpdateReplicationWidths();
@@ -155,8 +157,8 @@ namespace CW
         //是否严格解析
         private static bool isStrict = false;
         //用来显示参考文本的label
-        private readonly static List<System.Windows.Forms.Label> answerLableList = new(6);
-        private readonly static List<System.Windows.Forms.RichTextBox> inputList = new(6);
+        private readonly List<System.Windows.Forms.Label> answerLabels = new(6);
+        private readonly List<System.Windows.Forms.RichTextBox> inputList = new(6);
 
         //用来标记高精度定时器是否执行过
         private static volatile bool isThrob = false;
@@ -555,100 +557,115 @@ namespace CW
             transmitWave?.Dispose();
         }
 
-        //把生成的报文展示出来
+        private string displayedAnswer = "";
+        private List<string> answerLines = [];
+        private int lineWidth;
+
+        /// <summary>开始新报文并清空上次输入。无参数，无返回值。</summary>
         private void ShowAnswer()
         {
-            //清空所有内容
-            foreach (var item in answerLableList)
-            {
-                item.Text = "";
-            }
-            CleanInput();
-            if (answer == "")
-            {
-                return;
-            }
-            var showAnswer = answer.Replace(Constant.StartString, "").Replace(Constant.EndString, "");
-            var data = showAnswer.Split(" ");
-            var index = 0;
-            var lableIndex = 0;
-            StringBuilder sb = new();
-            while (index < data.Length)
-            {
-                if (lableIndex >= answerLableList.Count)
-                {
-                    break;
-                }
-                var tempLable = answerLableList[lableIndex];
-                Size textSize = TextRenderer.MeasureText(sb.ToString() + data[index], tempLable.Font);
-                // 检查文本是否适合 Label 的宽度和高度
-                if (textSize.Width > tempLable.Width || textSize.Height > tempLable.Height)
-                {
-                    //显示不下，需要换行
-                    tempLable.Text = sb.ToString();
-                    sb.Clear();
-                    lableIndex++;
-                }
-                else
-                {
-                    sb.Append(data[index]);
-                    sb.Append(' ');
-                    tempLable.Text = sb.ToString();
-                }
-
-                index++;
-            }
-
-
-
-
-
+            displayedAnswer = answer.Replace(Constant.StartString, "").Replace(Constant.EndString, "");
+            inputBuilde.Clear();
+            rowsPanel.AutoScrollPosition = Point.Empty;
+            ReflowMessage();
         }
-        //把敲出来的字符展示出来
-        private static void ShowInput(string inputStr)
+
+        /// <summary>按实际字宽分行，超宽单组独占一行。</summary>
+        /// <param name="text">待排版的报文或拍发记录。</param>
+        /// <param name="reference">对齐组数的原文行，空值表示仅按宽度分行。</param>
+        /// <returns>按原顺序保留全部非空组的文本行。</returns>
+        private List<string> WrapGroups(string text, List<string>? reference = null)
         {
-            var data = inputStr.Split(" ");
-            var index = 0;
-            var lableIndex = 0;
-            StringBuilder sb = new();
-            while (index < data.Length)
+            List<string> lines = [];
+            string line = "";
+            int groups = 0;
+            foreach (string group in text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
             {
-                if (lableIndex >= inputList.Count)
+                string candidate = line.Length == 0 ? group : line + " " + group;
+                bool full = reference != null && lines.Count < reference.Count &&
+                    groups >= 1 + reference[lines.Count].Count(c => c == ' ');
+                if (line.Length > 0 && (full || MeasureLine(candidate) > lineWidth))
                 {
-                    break;
-                }
-                var temp = inputList[lableIndex];
-                var tempLable = answerLableList[lableIndex];
-                // 检查文本是否适合 Label 的宽度和高度
-                if ((sb.Length + data[index].Length) > tempLable.Text.Length)
-                {
-                    //显示不下，需要换行
-                    temp.Text = sb.ToString();
-                    sb.Clear();
-                    lableIndex++;
+                    lines.Add(line);
+                    line = group; // 触发换行的组是下一行的首组。
+                    groups = 1;
                 }
                 else
                 {
-                    sb.Append(data[index]);
-                    sb.Append(' ');
-                    temp.Text = sb.ToString();
+                    line = candidate;
+                    groups++;
                 }
-
-                index++;
             }
-
+            if (line.Length > 0) lines.Add(line);
+            return lines;
         }
-        /// <summary>
-        /// 清除输入框中的内容
-        /// </summary>
-        private static void CleanInput()
+
+        /// <summary>测量单行文本，保留报文中的 &amp; 字符。</summary>
+        /// <param name="line">待测量的文本。</param>
+        /// <returns>包含字形边距的像素宽度。</returns>
+        private int MeasureLine(string line) => TextRenderer.MeasureText(line, answerLbl1.Font,
+            Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+
+        /// <summary>根据当前视口重排原文和已有输入。无参数，无返回值。</summary>
+        private void ReflowMessage()
+        {
+            lineWidth = Math.Max(1, rowsPanel.Width - SystemInformation.VerticalScrollBarWidth - LogicalToDeviceUnits(28));
+            answerLines = WrapGroups(displayedAnswer);
+            ShowInput(inputBuilde.ToString().ToLower());
+        }
+
+        /// <summary>逐行显示报文和拍发记录，按需扩展预置的六行。无返回值。</summary>
+        /// <param name="inputStr">完整拍发记录。</param>
+        private void ShowInput(string inputStr)
+        {
+            var inputs = WrapGroups(inputStr, answerLines);
+            int count = Math.Max(6, Math.Max(inputs.Count, answerLines.Count));
+            int gap = LogicalToDeviceUnits(5);
+            int height = Math.Max(answerLbl1.Font.Height, replicationBox1.Font.Height) + gap * 2;
+            rowsPanel.SuspendLayout();
+            try
+            {
+                while (answerLabels.Count < count)
+                {
+                    var label = new System.Windows.Forms.Label { Font = answerLbl1.Font, ForeColor = answerLbl1.ForeColor };
+                    var box = new RichTextBox { Font = replicationBox1.Font, BorderStyle = BorderStyle.FixedSingle,
+                        ScrollBars = RichTextBoxScrollBars.None, BackColor = replicationBox1.BackColor, ForeColor = replicationBox1.ForeColor };
+                    answerLabels.Add(label);
+                    inputList.Add(box);
+                    rowsPanel.Controls.AddRange([label, box]);
+                }
+                Point origin = rowsPanel.AutoScrollPosition;
+                for (int i = 0; i < answerLabels.Count; i++)
+                {
+                    var label = answerLabels[i];
+                    var box = inputList[i];
+                    label.Visible = box.Visible = i < count;
+                    if (i >= count)
+                    {
+                        label.Text = box.Text = "";
+                        continue;
+                    }
+                    label.UseMnemonic = false;
+                    box.ReadOnly = true;
+                    box.WordWrap = false;
+                    string source = answerLines.ElementAtOrDefault(i) ?? "";
+                    string typed = inputs.ElementAtOrDefault(i) ?? "";
+                    int width = Math.Max(lineWidth, Math.Max(MeasureLine(source), MeasureLine(typed))) + gap * 2;
+                    int top = origin.Y + i * (height * 2 + gap);
+                    label.SetBounds(origin.X + gap, top, width, height);
+                    box.SetBounds(origin.X + gap, top + height, width, height);
+                    if (label.Text != source) label.Text = source;
+                    if (box.Text != typed) box.Text = typed;
+                }
+            }
+            finally { rowsPanel.ResumeLayout(); }
+        }
+
+        /// <summary>仅清除拍发记录，保留报文。无参数，无返回值。</summary>
+        private void CleanInput()
         {
             inputBuilde.Clear();
-            foreach (var item in inputList)
-            {
-                item.Text = "";
-            }
-
+            ShowInput("");
         }
 
         //清空答案
@@ -703,28 +720,6 @@ namespace CW
             this.Text = this.Text + " V" + version;
             //初始化画布
             bitmap = new Bitmap(visualizedBox.Width, visualizedBox.Height);
-            //初始化显示标签
-            answerLableList.Add(answerLbl1);
-            answerLableList.Add(answerLbl2);
-            answerLableList.Add(answerLbl3);
-            answerLableList.Add(answerLbl4);
-            answerLableList.Add(answerLbl5);
-            answerLableList.Add(answerLbl6);
-
-            //初始化输入显示标签，就是显示回答内容的那一栏
-            inputList.Add(replicationBox1);
-            inputList.Add(replicationBox2);
-            inputList.Add(replicationBox3);
-            inputList.Add(replicationBox4);
-            inputList.Add(replicationBox5);
-            inputList.Add(replicationBox6);
-            //屏蔽输入
-            replicationBox1.ReadOnly = true;
-            replicationBox2.ReadOnly = true;
-            replicationBox3.ReadOnly = true;
-            replicationBox4.ReadOnly = true;
-            replicationBox5.ReadOnly = true;
-            replicationBox6.ReadOnly = true;
             //初始化声音
             //初始化播放器
             player = new MorsePlayer(Convert.ToInt32(toneBox.Value),  MorseConfig.Create( Convert.ToInt32(speedBox.Value)));
@@ -1077,14 +1072,7 @@ namespace CW
         {
             // 初始窗体可能被屏幕工作区限制，不能依赖设计器的锚定宽度。
             groupBox4.Size = new Size(Math.Max(0, ClientSize.Width - groupBox4.Left * 2), Math.Max(0, ClientSize.Height - groupBox4.Top - 5));
-            foreach (Control control in rowsPanel.Controls)
-            {
-                if (control is RichTextBox || control is System.Windows.Forms.Label)
-                {
-                    // 使用缩放后的左边距，确保高 DPI 下左右边距一致。
-                    control.Width = Math.Max(0, rowsPanel.ClientSize.Width - control.Left * 2);
-                }
-            }
+            ReflowMessage();
         }
 
         private void SendPractice_SizeChanged(object sender, EventArgs e)
