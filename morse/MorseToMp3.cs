@@ -28,14 +28,17 @@ namespace CW.morse
         /// <param name="dah_buff">嗒的波形数据</param>
         /// <param name="signalToNoiseRatio">null 关闭噪声，否则使用 -10..10 dB 的原版刻度。</param>
         /// <param name="frequency">CW 音调（Hz），用于对准带通中心。</param>
-        public static void ToMp3(String content, Dictionary<char, string> keys, MorseConfig config, string outPath, short[] dit_buff, short[] dah_buff, int? signalToNoiseRatio = null, int frequency = 600)
+        /// <param name="mode">启用信道时采用的干扰模式。</param>
+        /// <param name="strength">信道强度倍率，1 表示 100%。</param>
+        /// <returns>无，写入 MP3 和字幕文件。</returns>
+        public static void ToMp3(String content, Dictionary<char, string> keys, MorseConfig config, string outPath, short[] dit_buff, short[] dah_buff, int? signalToNoiseRatio = null, int frequency = 600, ChannelMode mode = ChannelMode.WhiteNoise, float strength = 1)
         {
 
 
 
             // 每次导出独立创建处理器，贯穿整个文件，避免与实时播放争用滤波历史。
             var noise = signalToNoiseRatio.HasValue
-                ? new MorseNoise(signalToNoiseRatio.Value, 44100, Math.Clamp(frequency, 100, 44100 * 0.45))
+                ? new MorseNoise(signalToNoiseRatio.Value, 44100, Math.Clamp(frequency, 100, 44100 * 0.45), mode, strength)
                 : null;
 
 
@@ -141,21 +144,24 @@ namespace CW.morse
 
         /// 生成的字幕文件是一行一行的显示
         /// </summary>
-        /// <param name="content"></param>
-        /// <param name="keys"></param>
-        /// <param name="config"></param>
-        /// <param name="outPath"></param>
-        /// <param name="dit_buff"></param>
-        /// <param name="dah_buff"></param>
+        /// <param name="content">报文文本。</param>
+        /// <param name="keys">字符编码表。</param>
+        /// <param name="config">发报时序配置。</param>
+        /// <param name="outPath">音频输出路径。</param>
+        /// <param name="dit_buff">点波形样本。</param>
+        /// <param name="dah_buff">划波形样本。</param>
         /// <param name="useHeader"> 使用报头</param>
         /// <param name="useEnd">使用报尾</param>
         /// <param name="signalToNoiseRatio">null 关闭噪声，否则使用 -10..10 dB 的原版刻度。</param>
         /// <param name="frequency">CW 音调（Hz），用于设置噪声处理器的带通中心。</param>
-        public static void ToMp3ByLine(String content,  Dictionary<char, string> keys, MorseConfig config, string outPath, short[] dit_buff, short[] dah_buff,bool useHeader = false, bool useEnd = false, int? signalToNoiseRatio = null, int frequency = 600)
+        /// <param name="mode">启用信道时采用的干扰模式。</param>
+        /// <param name="strength">信道强度倍率，1 表示 100%。</param>
+        /// <returns>无，写入 MP3 和字幕文件。</returns>
+        public static void ToMp3ByLine(String content,  Dictionary<char, string> keys, MorseConfig config, string outPath, short[] dit_buff, short[] dah_buff,bool useHeader = false, bool useEnd = false, int? signalToNoiseRatio = null, int frequency = 600, ChannelMode mode = ChannelMode.WhiteNoise, float strength = 1)
         {
             // 每次导出独立创建处理器，贯穿整个文件，避免与实时播放争用滤波历史。
             var noise = signalToNoiseRatio.HasValue
-                ? new MorseNoise(signalToNoiseRatio.Value, 44100, Math.Clamp(frequency, 100, 44100 * 0.45))
+                ? new MorseNoise(signalToNoiseRatio.Value, 44100, Math.Clamp(frequency, 100, 44100 * 0.45), mode, strength)
                 : null;
 
 

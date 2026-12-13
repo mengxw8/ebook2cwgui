@@ -121,12 +121,10 @@ namespace CW
 
         }
 
-        // 开关和 SNR 共用此事件入口，实时更新播放器的噪声处理器。
-        private void NoiseSettingsChanged(object? sender, EventArgs e)
+        /// <summary>读取播放和导出共用的信道设置，无参数。</summary>
+        /// <returns>可空信噪比（空表示关闭）、信道模式和归一化强度。</returns>
+        private (int? Snr, CW.morse.ChannelMode Mode, float Strength) ReadChannelSettings()
         {
-            snrBox.Enabled = noiseCheckBox.Checked;
-            if (channelModeBox == null || channelStrengthBox == null)
-                return;
             var mode = channelModeBox.SelectedIndex switch
             {
                 1 => morse.ChannelMode.Fading,
@@ -134,7 +132,18 @@ namespace CW
                 3 => morse.ChannelMode.Multipath,
                 _ => morse.ChannelMode.WhiteNoise
             };
-            player.UpdateNoise(noiseCheckBox.Checked, (int)snrBox.Value, mode, (float)channelStrengthBox.Value / 100f);
+            return (noiseCheckBox.Checked ? (int)snrBox.Value : null, mode, (float)channelStrengthBox.Value / 100f);
+        }
+
+        /// <summary>同步信道控件可用状态并更新实时处理器。</summary>
+        /// <param name="sender">触发更新的控件。</param>
+        /// <param name="e">设置变更事件数据。</param>
+        /// <returns>无。</returns>
+        private void NoiseSettingsChanged(object? sender, EventArgs e)
+        {
+            var channel = ReadChannelSettings();
+            snrBox.Enabled = channelModeBox.Enabled = channelStrengthBox.Enabled = channel.Snr.HasValue;
+            player.UpdateNoise(channel.Snr.HasValue, channel.Snr.GetValueOrDefault(), channel.Mode, channel.Strength);
         }
 
         private void ToneBox_ValueChanged(object sender, EventArgs e)
@@ -197,6 +206,10 @@ namespace CW
             playerWave.Play();
         }
 
+        /// <summary>按当前信道配置导出逐行音频和字幕。</summary>
+        /// <param name="sender">导出按钮。</param>
+        /// <param name="e">点击事件数据。</param>
+        /// <returns>无。</returns>
         private void ExportBtn_Click(object sender, EventArgs e)
         {
             if (!File.Exists(FilePathLbl.Text))
@@ -213,9 +226,9 @@ namespace CW
             if (saveFileDialog.ShowDialog() == DialogResult.OK)
             {
                 string selectedFolderPath = saveFileDialog.FileName;
-                // null 表示导出干净音频；启用时传入当前 SNR 和音调，与播放使用相同算法。
+                var channel = ReadChannelSettings();
                 MorseToMp3.ToMp3ByLine(File.ReadAllText(FilePathLbl.Text), code, MorseConfig.Create(Convert.ToInt32(speedBox.Value)), selectedFolderPath, player.Dit_buff!, player.Dah_buff!, true, true,
-                    noiseCheckBox.Checked ? (int)snrBox.Value : null, (int)toneBox.Value);
+                    channel.Snr, (int)toneBox.Value, channel.Mode, channel.Strength);
             }
         }
 
