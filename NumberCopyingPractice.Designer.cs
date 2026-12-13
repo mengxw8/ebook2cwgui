@@ -182,7 +182,7 @@
             // 
             eqRbtn.AutoSize = true;
             eqRbtn.Font = new Font("Microsoft YaHei UI", 12F);
-            eqRbtn.Location = new Point(464, 41);
+            eqRbtn.Location = new Point(460, 41);
             eqRbtn.Margin = new Padding(5, 4, 5, 4);
             eqRbtn.Name = "eqRbtn";
             eqRbtn.Size = new Size(111, 35);
@@ -196,7 +196,7 @@
             // 
             neRbtn.AutoSize = true;
             neRbtn.Font = new Font("Microsoft YaHei UI", 12F);
-            neRbtn.Location = new Point(30, 41);
+            neRbtn.Location = new Point(17, 41);
             neRbtn.Margin = new Padding(5, 4, 5, 4);
             neRbtn.Name = "neRbtn";
             neRbtn.Size = new Size(87, 35);
@@ -373,12 +373,12 @@
             // label5
             // 
             label5.AutoSize = true;
-            label5.Location = new Point(266, 35);
+            label5.Location = new Point(258, 35);
             label5.Margin = new Padding(5, 0, 5, 0);
             label5.Name = "label5";
             label5.Size = new Size(194, 31);
             label5.TabIndex = 15;
-            label5.Text = "有效速度(WPM):";
+            label5.Text = "有效速度(WPM)";
             // 
             // checkAnserSpeed
             // 
@@ -428,12 +428,12 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(20, 182);
+            label4.Location = new Point(12, 182);
             label4.Margin = new Padding(5, 0, 5, 0);
             label4.Name = "label4";
-            label4.Size = new Size(160, 31);
+            label4.Size = new Size(134, 31);
             label4.TabIndex = 38;
-            label4.Text = "数量(个/组)：";
+            label4.Text = "每组个数：";
             // 
             // exportBtn
             // 
@@ -548,7 +548,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(20, 34);
+            label1.Location = new Point(12, 34);
             label1.Margin = new Padding(5, 0, 5, 0);
             label1.Name = "label1";
             label1.Size = new Size(146, 31);
