@@ -85,7 +85,7 @@ namespace CW
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(77, 660);
+            label2.Location = new Point(77, 666);
             label2.Margin = new Padding(5, 0, 5, 0);
             label2.Name = "label2";
             label2.Size = new Size(244, 24);
@@ -95,7 +95,7 @@ namespace CW
             // linkLabel1
             // 
             linkLabel1.AutoSize = true;
-            linkLabel1.Location = new Point(148, 684);
+            linkLabel1.Location = new Point(148, 698);
             linkLabel1.Margin = new Padding(5, 0, 5, 0);
             linkLabel1.Name = "linkLabel1";
             linkLabel1.Size = new Size(82, 24);
@@ -213,7 +213,7 @@ namespace CW
             // 
             AutoScaleDimensions = new SizeF(11F, 24F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(443, 734);
+            ClientSize = new Size(443, 744);
             Controls.Add(multiChannelBtn);
             Controls.Add(themeCombo);
             Controls.Add(themeLabel);
