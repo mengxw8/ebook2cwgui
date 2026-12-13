@@ -114,9 +114,9 @@
             // inputFilePathBtn
             // 
             inputFilePathBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            inputFilePathBtn.Location = new Point(511, 26);
+            inputFilePathBtn.Location = new Point(511, 22);
             inputFilePathBtn.Name = "inputFilePathBtn";
-            inputFilePathBtn.Size = new Size(89, 23);
+            inputFilePathBtn.Size = new Size(89, 31);
             inputFilePathBtn.TabIndex = 3;
             inputFilePathBtn.Text = "选择";
             inputFilePathBtn.UseVisualStyleBackColor = true;
@@ -133,9 +133,9 @@
             // outputFilePathBtn
             // 
             outputFilePathBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            outputFilePathBtn.Location = new Point(511, 78);
+            outputFilePathBtn.Location = new Point(511, 74);
             outputFilePathBtn.Name = "outputFilePathBtn";
-            outputFilePathBtn.Size = new Size(89, 23);
+            outputFilePathBtn.Size = new Size(89, 31);
             outputFilePathBtn.TabIndex = 13;
             outputFilePathBtn.Text = "选择";
             outputFilePathBtn.UseVisualStyleBackColor = true;
@@ -481,7 +481,7 @@
             ConvertBtn.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             ConvertBtn.Location = new Point(226, 468);
             ConvertBtn.Name = "ConvertBtn";
-            ConvertBtn.Size = new Size(105, 25);
+            ConvertBtn.Size = new Size(105, 32);
             ConvertBtn.TabIndex = 42;
             ConvertBtn.Text = "开始转换";
             ConvertBtn.UseVisualStyleBackColor = true;
