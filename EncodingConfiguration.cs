@@ -1,4 +1,4 @@
-﻿using AngleSharp.Dom;
+using AngleSharp.Dom;
 using AngleSharp.Text;
 using Newtonsoft.Json;
 using System;
@@ -123,10 +123,11 @@ namespace CW
                     if (item.Value.ValueKind != System.Text.Json.JsonValueKind.String)
                         return $"“{key}”的编码必须是字符串。";
                     var code = item.Value.GetString()!;
-                    if (code.Length == 0 && !Constant.header.ContainsKey(key))
+                    if (string.IsNullOrWhiteSpace(code) && !Constant.header.ContainsKey(key))
                         return $"“{key}”的编码不能为空。";
-                    if (code.Any(symbol => symbol is not ('.' or '-')))
-                        return $"“{key}”的编码只能包含英文点号和短横线。";
+                    // 播放和导出均将普通空格解释为额外停顿，报头和报尾也可使用。
+                    if (code.Any(symbol => symbol is not ('.' or '-' or ' ')))
+                        return $"“{key}”的编码只能包含英文点号、短横线和空格。";
                     if (!table.TryAdd(key, code))
                         return $"“{key}”在码表中重复出现。";
                 }
