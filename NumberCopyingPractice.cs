@@ -57,8 +57,6 @@ group => group.Value // 取最后一个值（覆盖冲突键）
         private string playbackAnswerBody = "";
         private MatchCollection? playbackAnswerGroups;
         private Match? highlightedAnswerGroup;
-        private bool queuingAnswerAudio;
-        MorseConfig morseConfig = MorseConfig.Create(20);
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             try
@@ -71,6 +69,8 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             }
         }
 
+        /// <summary>初始化数字听抄窗口、播放器和高亮计时器。</summary>
+        /// <returns>无返回值。</returns>
         public NumberCopyingPractice()
         {
             InitializeComponent();
@@ -94,13 +94,13 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             answerBox.WordWrap = true;
             answerBox.ScrollBars = RichTextBoxScrollBars.Both;
             //初始化播放器
-            morseConfig.Speed = Convert.ToInt32(speetBox.Value);
+            var morseConfig = MorseConfig.Create((int)speetBox.Value);
             morsePlayer = new MorsePlayer(Convert.ToInt32(toneBox.Value), morseConfig);
             waveOut.Init(morsePlayer);
             timer1.Tick += (_, _) =>
             {
                 if (waveOut.PlaybackState == PlaybackState.Stopped ||
-                    (!queuingAnswerAudio && playedAnswerGroup >= 0 &&
+                    (playedAnswerGroup >= 0 &&
                      waveOut.PlaybackState == PlaybackState.Playing && !morsePlayer.HasQueuedAudio))
                     StopAnswerTracking();
             };
@@ -261,8 +261,11 @@ group => group.Value // 取最后一个值（覆盖冲突键）
 
 
 
-        //生成报文并播放
-        private async void StartBtn_Click(object sender, EventArgs e)
+        /// <summary>生成或读取报文并启动听抄。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
+        private void StartBtn_Click(object sender, EventArgs e)
         {
             startBtn.Enabled = false;
             //生成测试数据
@@ -308,51 +311,8 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             }
             //写入临时文件
             File.WriteAllText(lastPath, answer);
-            waveOut.Stop();
-            morsePlayer.Clean();
-            BeginAnswerTracking();
-            string playbackAnswer = answer;
-            morsePlayer.AddMorseCode(playbackAnswer, keys, (int)speetBox.Value, waveList.Text);
-
-            //解除封禁
-            pauseBtn.Enabled = true;
-            rePlayBtn.Enabled = true;
-
-
-            //如果是开启了显示答案的按钮，直接显示答案
-            if (showAnswerChb.Checked)
-            {
-                ShowAnswer();
-            }
-
-            //var audioFileName = filePath.Replace("txt", "mp3");
-
-            waveOut.Play();
-            //Mp3Player.Play(audioFileName);
-
+            PlayAnswer();
             startBtn.Enabled = true;
-            //处理校报逻辑
-            if (checkAnswerChb.Checked)
-            {
-                int generation = answerPlaybackGeneration;
-                queuingAnswerAudio = true;
-                await Task.Yield();
-                if (generation == answerPlaybackGeneration)
-                {
-                    try
-                    {
-                        morsePlayer.AddMorseCode(playbackAnswer, keys, (int)checkAnserSpeed.Value);
-                    }
-                    finally
-                    {
-                        queuingAnswerAudio = false;
-                    }
-                }
-            }
-
-
-
-
         }
 
         private string BuildImportedMessage(string body)
@@ -437,6 +397,10 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             return words;
         }
 
+        /// <summary>结束播放并打开答案核对窗口。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void SubmitAnswerBtn_Click(object sender, EventArgs e)
         {
 
@@ -453,11 +417,15 @@ group => group.Value // 取最后一个值（覆盖冲突键）
 
         }
 
+        /// <summary>停止播放并清空剩余报文和校报。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void StopBtn_Click(object sender, EventArgs e)
         {
             waveOut.Stop();
+            morsePlayer.Clean();
             StopAnswerTracking();
-
         }
 
         private void ExportBtn_Click(object sender, EventArgs e)
@@ -587,6 +555,8 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             timer1.Start();
         }
 
+        /// <summary>停止高亮计时并注销当前播放回调。</summary>
+        /// <returns>无返回值。</returns>
         private void StopAnswerTracking()
         {
             answerPlaybackGeneration++;
@@ -597,7 +567,6 @@ group => group.Value // 取最后一个值（覆盖冲突键）
                 groupPlaybackHandler = null;
             }
             playedAnswerGroup = -1;
-            queuingAnswerAudio = false;
             ResetAnswerHighlight();
         }
 
@@ -669,11 +638,13 @@ group => group.Value // 取最后一个值（覆盖冲突键）
                 Directory.Delete(Path.GetDirectoryName(Constant.TempPath) ?? "", true);
             }
         }
+        /// <summary>将建议校报速度限制在控件允许的范围内。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void SpeetBox_ValueChanged(object sender, EventArgs e)
         {
             checkAnserSpeed.Value = Math.Clamp(speetBox.Value + 2, checkAnserSpeed.Minimum, checkAnserSpeed.Maximum);
-            morseConfig = MorseConfig.Create(Convert.ToInt32(speetBox.Value));
-            morsePlayer.UpdateConfig(morseConfig);
         }
 
         private void ClearAnswer()
@@ -695,6 +666,10 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             continuePlayBtn.Enabled = true;
             pauseBtn.Enabled = false;
         }
+        /// <summary>从暂停位置继续当前轮次。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void ContinuePlayBtn_Click(object sender, EventArgs e)
         {
             waveOut?.Play();
@@ -702,14 +677,35 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             pauseBtn.Enabled = true;
         }
 
+        /// <summary>使用当前设置重播上一次报文。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void ResumeBtn_Click(object sender, EventArgs e)
         {
-            //重播，直接情况重新生成
+            PlayAnswer();
+        }
+
+        /// <summary>按当前设置播放已有报文，启用校报时追加一轮。</summary>
+        /// <returns>无返回值。</returns>
+        private void PlayAnswer()
+        {
+            if (string.IsNullOrWhiteSpace(answer)) return;
             waveOut.Stop();
             morsePlayer.Clean();
+            morsePlayer.UpdateFrequency((int)toneBox.Value);
+            NoiseSettingsChanged(this, EventArgs.Empty);
+            string message = answer;
             BeginAnswerTracking();
-            morsePlayer.AddMorseCode(answer, keys);
+            morsePlayer.QueuePracticePass(message, keys, (int)speetBox.Value, waveList.Text);
+            if (checkAnswerChb.Checked)
+                morsePlayer.QueuePracticePass(message, keys, (int)checkAnserSpeed.Value, waveList.Text);
+
+            if (showAnswerChb.Checked) ShowAnswer();
             waveOut.Play();
+            pauseBtn.Enabled = true;
+            continuePlayBtn.Enabled = false;
+            rePlayBtn.Enabled = true;
         }
 
         private void NeRbtn_CheckedChanged(object sender, EventArgs e)
@@ -724,6 +720,10 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             neBox.Enabled = false;
         }
 
+        /// <summary>初始化默认练习模式、波形和校报速度。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void NumberCopyingPractice_Load(object sender, EventArgs e)
         {
             // 获取当前程序集的版本
@@ -733,6 +733,7 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             radioButton1.Checked = true;
             radioButton3.Checked = true;
             waveList.SelectedIndex = 0;
+            SpeetBox_ValueChanged(speetBox, EventArgs.Empty);
         }
 
 
