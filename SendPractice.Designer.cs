@@ -527,31 +527,29 @@
             // 
             // groupBox4
             // 
-            groupBox4.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            groupBox4.Controls.Add(replicationBox6);
-            groupBox4.Controls.Add(answerLbl6);
-            groupBox4.Controls.Add(replicationBox5);
-            groupBox4.Controls.Add(answerLbl5);
-            groupBox4.Controls.Add(replicationBox4);
-            groupBox4.Controls.Add(answerLbl4);
-            groupBox4.Controls.Add(replicationBox3);
-            groupBox4.Controls.Add(answerLbl3);
-            groupBox4.Controls.Add(replicationBox2);
-            groupBox4.Controls.Add(answerLbl2);
-            groupBox4.Controls.Add(replicationBox1);
-            groupBox4.Controls.Add(answerLbl1);
+            rowsPanel.Controls.Add(replicationBox6);
+            rowsPanel.Controls.Add(answerLbl6);
+            rowsPanel.Controls.Add(replicationBox5);
+            rowsPanel.Controls.Add(answerLbl5);
+            rowsPanel.Controls.Add(replicationBox4);
+            rowsPanel.Controls.Add(answerLbl4);
+            rowsPanel.Controls.Add(replicationBox3);
+            rowsPanel.Controls.Add(answerLbl3);
+            rowsPanel.Controls.Add(replicationBox2);
+            rowsPanel.Controls.Add(answerLbl2);
+            rowsPanel.Controls.Add(replicationBox1);
+            rowsPanel.Controls.Add(answerLbl1);
             groupBox4.Location = new Point(9, 286);
             groupBox4.Margin = new Padding(5, 4, 5, 4);
             groupBox4.Name = "groupBox4";
             groupBox4.Padding = new Padding(5, 4, 5, 4);
-            groupBox4.Size = new Size(2978, 1180);
+            groupBox4.Size = new Size(2978, 1056);
             groupBox4.TabIndex = 70;
             groupBox4.TabStop = false;
             groupBox4.Text = "拍发";
             // 
             // replicationBox6
             // 
-            replicationBox6.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             replicationBox6.BorderStyle = BorderStyle.FixedSingle;
             replicationBox6.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             replicationBox6.Location = new Point(16, 1056);
@@ -564,7 +562,6 @@
             // 
             // answerLbl6
             // 
-            answerLbl6.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             answerLbl6.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             answerLbl6.Location = new Point(9, 976);
             answerLbl6.Margin = new Padding(5, 0, 5, 0);
@@ -574,7 +571,6 @@
             // 
             // replicationBox5
             // 
-            replicationBox5.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             replicationBox5.BorderStyle = BorderStyle.FixedSingle;
             replicationBox5.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             replicationBox5.Location = new Point(16, 867);
@@ -587,7 +583,6 @@
             // 
             // answerLbl5
             // 
-            answerLbl5.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             answerLbl5.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             answerLbl5.Location = new Point(9, 786);
             answerLbl5.Margin = new Padding(5, 0, 5, 0);
@@ -597,7 +592,6 @@
             // 
             // replicationBox4
             // 
-            replicationBox4.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             replicationBox4.BorderStyle = BorderStyle.FixedSingle;
             replicationBox4.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             replicationBox4.Location = new Point(16, 678);
@@ -610,7 +604,6 @@
             // 
             // answerLbl4
             // 
-            answerLbl4.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             answerLbl4.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             answerLbl4.Location = new Point(9, 597);
             answerLbl4.Margin = new Padding(5, 0, 5, 0);
@@ -620,7 +613,6 @@
             // 
             // replicationBox3
             // 
-            replicationBox3.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             replicationBox3.BorderStyle = BorderStyle.FixedSingle;
             replicationBox3.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             replicationBox3.Location = new Point(16, 488);
@@ -633,7 +625,6 @@
             // 
             // answerLbl3
             // 
-            answerLbl3.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             answerLbl3.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             answerLbl3.Location = new Point(9, 408);
             answerLbl3.Margin = new Padding(5, 0, 5, 0);
@@ -643,7 +634,6 @@
             // 
             // replicationBox2
             // 
-            replicationBox2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             replicationBox2.BorderStyle = BorderStyle.FixedSingle;
             replicationBox2.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             replicationBox2.Location = new Point(16, 299);
@@ -656,7 +646,6 @@
             // 
             // answerLbl2
             // 
-            answerLbl2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             answerLbl2.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             answerLbl2.Location = new Point(9, 219);
             answerLbl2.Margin = new Padding(5, 0, 5, 0);
@@ -666,7 +655,6 @@
             // 
             // replicationBox1
             // 
-            replicationBox1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             replicationBox1.BorderStyle = BorderStyle.FixedSingle;
             replicationBox1.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             replicationBox1.Location = new Point(16, 110);
@@ -679,7 +667,6 @@
             // 
             // answerLbl1
             // 
-            answerLbl1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             answerLbl1.Font = new Font("Microsoft YaHei UI", 25F, FontStyle.Bold);
             answerLbl1.Location = new Point(9, 30);
             answerLbl1.Margin = new Padding(5, 0, 5, 0);
@@ -1136,6 +1123,9 @@
             Controls.Add(groupBox8);
             Controls.Add(sendBtn);
             Controls.Add(groupBox5);
+            rowsPanel.AutoScroll = true;
+            rowsPanel.Dock = DockStyle.Fill;
+            groupBox4.Controls.Add(rowsPanel);
             Controls.Add(groupBox4);
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
@@ -1212,6 +1202,7 @@
         private Label answerLbl1;
         private RichTextBox replicationBox1;
         private Button sendBtn;
+        private readonly Panel rowsPanel = new();
         private Button timingAnalysisBtn;
         private PictureBox visualizedBox;
         private System.Windows.Forms.Timer timer2;

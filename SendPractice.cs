@@ -1076,13 +1076,13 @@ namespace CW
         private void UpdateReplicationWidths()
         {
             // 初始窗体可能被屏幕工作区限制，不能依赖设计器的锚定宽度。
-            groupBox4.Width = Math.Max(0, ClientSize.Width - groupBox4.Left * 2);
-            foreach (Control control in groupBox4.Controls)
+            groupBox4.Size = new Size(Math.Max(0, ClientSize.Width - groupBox4.Left * 2), Math.Max(0, ClientSize.Height - groupBox4.Top - 5));
+            foreach (Control control in rowsPanel.Controls)
             {
                 if (control is RichTextBox || control is System.Windows.Forms.Label)
                 {
                     // 使用缩放后的左边距，确保高 DPI 下左右边距一致。
-                    control.Width = Math.Max(0, groupBox4.ClientSize.Width - control.Left * 2);
+                    control.Width = Math.Max(0, rowsPanel.ClientSize.Width - control.Left * 2);
                 }
             }
         }
