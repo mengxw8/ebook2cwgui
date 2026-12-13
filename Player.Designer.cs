@@ -33,7 +33,7 @@
             noiseCheckBox = new CheckBox();
             snrLabel = new Label();
             snrBox = new NumericUpDown();
-            groupBox5 = new GroupBox();
+            groupBox5 = new FlowLayoutPanel();
             groupBox4 = new GroupBox();
             ExportBtn = new Button();
             groupBox3 = new GroupBox();
@@ -70,13 +70,14 @@
             // 
             // groupBox5
             // 
-            groupBox5.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            groupBox5.Controls.Add(noiseGroupBox);
-            groupBox5.Controls.Add(groupBox4);
-            groupBox5.Controls.Add(groupBox3);
-            groupBox5.Controls.Add(groupBox2);
-            groupBox5.Controls.Add(groupBox1);
-            groupBox5.Location = new Point(1, 1);
+            // 文件和参数作为一个整体换行，正文始终占据配置区下方的剩余空间。
+            var fileSettings = new Panel { Size = new Size(595, 100) };
+            fileSettings.Controls.AddRange(new Control[] { groupBox1, groupBox2 });
+            groupBox5.Dock = DockStyle.Top;
+            groupBox5.AutoSize = true;
+            groupBox5.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            groupBox5.WrapContents = true;
+            groupBox5.Controls.AddRange(new Control[] { fileSettings, groupBox3, groupBox4, noiseGroupBox });
             groupBox5.Name = "groupBox5";
             groupBox5.Size = new Size(1314, 111);
             groupBox5.TabIndex = 0;
@@ -88,12 +89,20 @@
             noiseGroupBox.Controls.Add(noiseCheckBox);
             noiseGroupBox.Controls.Add(snrLabel);
             noiseGroupBox.Controls.Add(snrBox);
+            channelModeBox = new ComboBox { Name = "channelModeBox", DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(188, 19), Width = 155 };
+            channelModeBox.Items.AddRange(new object[] { "白噪声", "衰落信道", "脉冲干扰", "多径回声" });
+            channelModeBox.SelectedIndex = 0;
+            channelModeBox.SelectedIndexChanged += NoiseSettingsChanged;
+            channelStrengthLabel = new Label { Text = "强度(%):", AutoSize = true, Location = new Point(188, 54) };
+            channelStrengthBox = new NumericUpDown { Name = "channelStrengthBox", Minimum = 0, Maximum = 200, Value = 100, Increment = 5, Location = new Point(270, 50), Width = 73 };
+            channelStrengthBox.ValueChanged += NoiseSettingsChanged;
+            noiseGroupBox.Controls.AddRange(new Control[] { channelModeBox, channelStrengthLabel, channelStrengthBox });
             noiseGroupBox.Location = new Point(909, 14);
             noiseGroupBox.Name = "noiseGroupBox";
-            noiseGroupBox.Size = new Size(190, 90);
+            noiseGroupBox.Size = new Size(360, 90);
             noiseGroupBox.TabIndex = 4;
             noiseGroupBox.TabStop = false;
-            noiseGroupBox.Text = "噪声设置";
+            noiseGroupBox.Text = "信道设置";
             noiseCheckBox.AutoSize = true;
             noiseCheckBox.Location = new Point(10, 20);
             noiseCheckBox.Name = "noiseCheckBox";
@@ -205,7 +214,7 @@
             groupBox2.Controls.Add(toneBox);
             groupBox2.Controls.Add(label2);
             groupBox2.Controls.Add(label1);
-            groupBox2.Location = new Point(7, 56);
+            groupBox2.Location = new Point(0, 50);
             groupBox2.Name = "groupBox2";
             groupBox2.Size = new Size(595, 48);
             groupBox2.TabIndex = 22;
@@ -286,9 +295,9 @@
             groupBox1.Controls.Add(FilePathLbl);
             groupBox1.Controls.Add(label3);
             groupBox1.Controls.Add(SelectFileBtn);
-            groupBox1.Location = new Point(7, 14);
+            groupBox1.Location = new Point(0, 0);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(595, 42);
+            groupBox1.Size = new Size(595, 48);
             groupBox1.TabIndex = 1;
             groupBox1.TabStop = false;
             groupBox1.Text = "播放源";
@@ -325,8 +334,7 @@
             // 
             // groupBox6
             // 
-            groupBox6.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            groupBox6.AutoSize = true;
+            groupBox6.Dock = DockStyle.Fill;
             groupBox6.Controls.Add(ContentTxb);
             groupBox6.Location = new Point(1, 118);
             groupBox6.Name = "groupBox6";
@@ -350,6 +358,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
+            MinimumSize = new Size(640, 470);
             ClientSize = new Size(1320, 729);
             Controls.Add(groupBox6);
             Controls.Add(groupBox5);
@@ -381,7 +390,7 @@
         private CheckBox noiseCheckBox;
         private Label snrLabel;
         private NumericUpDown snrBox;
-        private GroupBox groupBox5;
+        private FlowLayoutPanel groupBox5;
         private GroupBox groupBox4;
         private Button ExportBtn;
         private GroupBox groupBox3;

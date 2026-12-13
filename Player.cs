@@ -39,6 +39,7 @@ namespace CW
         private int lastHighlightStart = -1;
         private int lastHighlightLength = 0;
 
+        /// <summary>初始化播放器界面、信道状态和快捷键提示。无参数，无返回值。</summary>
         public Player()
         {
             InitializeComponent();
@@ -47,16 +48,7 @@ namespace CW
                 SelectFileBtn, CodingDefinitionBtn, ExportBtn);
             ThemeManager.Apply(this);
             player.OnGroupPlay += OnGroupPlay;
-            channelModeBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(1110, 28), Size = new Size(150, 25) };
-            channelModeBox.Items.AddRange(new object[] { "白噪声", "衰落信道", "脉冲干扰", "多径回声" });
-            channelModeBox.SelectedIndex = 0;
-            channelModeBox.SelectedIndexChanged += (_, _) => NoiseSettingsChanged(this, EventArgs.Empty);
-            Controls.Add(channelModeBox);
-            channelStrengthLabel = new Label { Text = "强度(%):", AutoSize = true, Location = new Point(1110, 58) };
-            channelStrengthBox = new NumericUpDown { Minimum = 0, Maximum = 200, Value = 100, Increment = 5, Location = new Point(1170, 55), Size = new Size(70, 23) };
-            channelStrengthBox.ValueChanged += (_, _) => NoiseSettingsChanged(this, EventArgs.Empty);
-            Controls.Add(channelStrengthLabel);
-            Controls.Add(channelStrengthBox);
+            NoiseSettingsChanged(this, EventArgs.Empty);
             shortcutTips = new ToolTip();
             shortcutTips.SetToolTip(StartBtn, "开始播放 (Enter)");
             shortcutTips.SetToolTip(ContinueBtn, "继续播放（空格键）");
@@ -130,7 +122,7 @@ namespace CW
         }
 
         // 开关和 SNR 共用此事件入口，实时更新播放器的噪声处理器。
-        private void NoiseSettingsChanged(object sender, EventArgs e)
+        private void NoiseSettingsChanged(object? sender, EventArgs e)
         {
             snrBox.Enabled = noiseCheckBox.Checked;
             if (channelModeBox == null || channelStrengthBox == null)
