@@ -306,38 +306,38 @@
             // 
             // dateTxb
             // 
-            dateTxb.Location = new Point(67, 136);
+            dateTxb.Location = new Point(84, 136);
             dateTxb.Name = "dateTxb";
-            dateTxb.Size = new Size(235, 23);
+            dateTxb.Size = new Size(218, 23);
             dateTxb.TabIndex = 24;
             // 
             // commentTxb
             // 
-            commentTxb.Location = new Point(67, 106);
+            commentTxb.Location = new Point(84, 106);
             commentTxb.Name = "commentTxb";
-            commentTxb.Size = new Size(235, 23);
+            commentTxb.Size = new Size(218, 23);
             commentTxb.TabIndex = 18;
             // 
             // titleTxb
             // 
-            titleTxb.Location = new Point(67, 79);
+            titleTxb.Location = new Point(84, 79);
             titleTxb.Name = "titleTxb";
-            titleTxb.Size = new Size(235, 23);
+            titleTxb.Size = new Size(218, 23);
             titleTxb.TabIndex = 14;
             titleTxb.Text = "cw";
             // 
             // authorTxb
             // 
-            authorTxb.Location = new Point(67, 50);
+            authorTxb.Location = new Point(84, 50);
             authorTxb.Name = "authorTxb";
-            authorTxb.Size = new Size(235, 23);
+            authorTxb.Size = new Size(218, 23);
             authorTxb.TabIndex = 7;
             // 
             // fileNameTxb
             // 
-            fileNameTxb.Location = new Point(67, 21);
+            fileNameTxb.Location = new Point(84, 21);
             fileNameTxb.Name = "fileNameTxb";
-            fileNameTxb.Size = new Size(235, 23);
+            fileNameTxb.Size = new Size(218, 23);
             fileNameTxb.TabIndex = 2;
             fileNameTxb.Text = "输出音频";
             // 
@@ -345,9 +345,9 @@
             // 
             fileFormat.DropDownStyle = ComboBoxStyle.DropDownList;
             fileFormat.Items.AddRange(new object[] { "MP3", "OGG" });
-            fileFormat.Location = new Point(67, 168);
+            fileFormat.Location = new Point(84, 168);
             fileFormat.Name = "fileFormat";
-            fileFormat.Size = new Size(235, 25);
+            fileFormat.Size = new Size(218, 25);
             fileFormat.TabIndex = 33;
             // 
             // label10
