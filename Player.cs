@@ -43,9 +43,6 @@ namespace CW
         public Player()
         {
             InitializeComponent();
-            PracticeButtonLayout.UseCompactHeight(
-                StartBtn, PauseBtn, ContinueBtn, ReplayBtn, StopBtn,
-                SelectFileBtn, CodingDefinitionBtn, ExportBtn);
             ThemeManager.Apply(this);
             player.OnGroupPlay += OnGroupPlay;
             NoiseSettingsChanged(this, EventArgs.Empty);

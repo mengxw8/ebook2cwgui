@@ -71,7 +71,7 @@
             // groupBox5
             // 
             // 文件和参数作为一个整体换行，正文始终占据配置区下方的剩余空间。
-            var fileSettings = new Panel { Size = new Size(595, 100) };
+            var fileSettings = new Panel { Size = new Size(595, 114) };
             fileSettings.Controls.AddRange(new Control[] { groupBox1, groupBox2 });
             groupBox5.Dock = DockStyle.Top;
             groupBox5.AutoSize = true;
@@ -135,7 +135,7 @@
             // 
             ExportBtn.Location = new Point(24, 42);
             ExportBtn.Name = "ExportBtn";
-            ExportBtn.Size = new Size(75, 25);
+            ExportBtn.Size = new Size(75, 31);
             ExportBtn.TabIndex = 20;
             ExportBtn.Text = "导出音频";
             ExportBtn.UseVisualStyleBackColor = true;
@@ -150,16 +150,16 @@
             groupBox3.Controls.Add(PauseBtn);
             groupBox3.Location = new Point(608, 14);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(169, 96);
+            groupBox3.Size = new Size(169, 124);
             groupBox3.TabIndex = 2;
             groupBox3.TabStop = false;
             groupBox3.Text = "播放设置";
             // 
             // StartBtn
             // 
-            StartBtn.Location = new Point(6, 16);
+            StartBtn.Location = new Point(6, 20);
             StartBtn.Name = "StartBtn";
-            StartBtn.Size = new Size(75, 25);
+            StartBtn.Size = new Size(75, 31);
             StartBtn.TabIndex = 6;
             StartBtn.Text = "开始";
             StartBtn.UseVisualStyleBackColor = true;
@@ -167,9 +167,9 @@
             // 
             // StopBtn
             // 
-            StopBtn.Location = new Point(87, 69);
+            StopBtn.Location = new Point(87, 88);
             StopBtn.Name = "StopBtn";
-            StopBtn.Size = new Size(75, 25);
+            StopBtn.Size = new Size(75, 31);
             StopBtn.TabIndex = 23;
             StopBtn.Text = "停止";
             StopBtn.UseVisualStyleBackColor = true;
@@ -177,9 +177,9 @@
             // 
             // ReplayBtn
             // 
-            ReplayBtn.Location = new Point(87, 42);
+            ReplayBtn.Location = new Point(87, 54);
             ReplayBtn.Name = "ReplayBtn";
-            ReplayBtn.Size = new Size(75, 25);
+            ReplayBtn.Size = new Size(75, 31);
             ReplayBtn.TabIndex = 18;
             ReplayBtn.Text = "重播";
             ReplayBtn.UseVisualStyleBackColor = true;
@@ -187,9 +187,9 @@
             // 
             // ContinueBtn
             // 
-            ContinueBtn.Location = new Point(6, 69);
+            ContinueBtn.Location = new Point(6, 88);
             ContinueBtn.Name = "ContinueBtn";
-            ContinueBtn.Size = new Size(75, 25);
+            ContinueBtn.Size = new Size(75, 31);
             ContinueBtn.TabIndex = 24;
             ContinueBtn.Text = "继续";
             ContinueBtn.UseVisualStyleBackColor = true;
@@ -197,9 +197,9 @@
             // 
             // PauseBtn
             // 
-            PauseBtn.Location = new Point(6, 42);
+            PauseBtn.Location = new Point(6, 54);
             PauseBtn.Name = "PauseBtn";
-            PauseBtn.Size = new Size(75, 25);
+            PauseBtn.Size = new Size(75, 31);
             PauseBtn.TabIndex = 19;
             PauseBtn.Text = "暂停";
             PauseBtn.UseVisualStyleBackColor = true;
@@ -214,9 +214,9 @@
             groupBox2.Controls.Add(toneBox);
             groupBox2.Controls.Add(label2);
             groupBox2.Controls.Add(label1);
-            groupBox2.Location = new Point(0, 50);
+            groupBox2.Location = new Point(0, 57);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(595, 48);
+            groupBox2.Size = new Size(595, 55);
             groupBox2.TabIndex = 22;
             groupBox2.TabStop = false;
             groupBox2.Text = "莫尔斯配置";
@@ -243,9 +243,9 @@
             // 
             // CodingDefinitionBtn
             // 
-            CodingDefinitionBtn.Location = new Point(503, 15);
+            CodingDefinitionBtn.Location = new Point(503, 19);
             CodingDefinitionBtn.Name = "CodingDefinitionBtn";
-            CodingDefinitionBtn.Size = new Size(83, 25);
+            CodingDefinitionBtn.Size = new Size(83, 31);
             CodingDefinitionBtn.TabIndex = 5;
             CodingDefinitionBtn.Text = "编码设置";
             CodingDefinitionBtn.UseVisualStyleBackColor = true;
@@ -297,7 +297,7 @@
             groupBox1.Controls.Add(SelectFileBtn);
             groupBox1.Location = new Point(0, 0);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(595, 48);
+            groupBox1.Size = new Size(595, 55);
             groupBox1.TabIndex = 1;
             groupBox1.TabStop = false;
             groupBox1.Text = "播放源";
@@ -324,9 +324,9 @@
             // 
             // SelectFileBtn
             // 
-            SelectFileBtn.Location = new Point(9, 16);
+            SelectFileBtn.Location = new Point(9, 19);
             SelectFileBtn.Name = "SelectFileBtn";
-            SelectFileBtn.Size = new Size(75, 25);
+            SelectFileBtn.Size = new Size(75, 31);
             SelectFileBtn.TabIndex = 7;
             SelectFileBtn.Text = "选择文件";
             SelectFileBtn.UseVisualStyleBackColor = true;
