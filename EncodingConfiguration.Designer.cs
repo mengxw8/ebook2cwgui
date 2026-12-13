@@ -71,7 +71,7 @@
             // customizeBtn
             // 
             customizeBtn.AutoSize = true;
-            customizeBtn.Location = new Point(262, 29);
+            customizeBtn.Location = new Point(276, 29);
             customizeBtn.Name = "customizeBtn";
             customizeBtn.Size = new Size(62, 21);
             customizeBtn.TabIndex = 6;
@@ -82,7 +82,7 @@
             // number10Btn
             // 
             number10Btn.AutoSize = true;
-            number10Btn.Location = new Point(192, 29);
+            number10Btn.Location = new Point(206, 29);
             number10Btn.Name = "number10Btn";
             number10Btn.Size = new Size(64, 21);
             number10Btn.TabIndex = 5;
@@ -93,7 +93,7 @@
             // number5Btn
             // 
             number5Btn.AutoSize = true;
-            number5Btn.Location = new Point(129, 29);
+            number5Btn.Location = new Point(143, 29);
             number5Btn.Name = "number5Btn";
             number5Btn.Size = new Size(57, 21);
             number5Btn.TabIndex = 4;
@@ -105,7 +105,7 @@
             // 
             defaultBtn.AutoSize = true;
             defaultBtn.Checked = true;
-            defaultBtn.Location = new Point(73, 29);
+            defaultBtn.Location = new Point(87, 29);
             defaultBtn.Name = "defaultBtn";
             defaultBtn.Size = new Size(50, 21);
             defaultBtn.TabIndex = 3;
