@@ -117,6 +117,7 @@ group => group.Value // 取最后一个值（覆盖冲突键）
         /// <summary>
         /// 上部设置保持原来的位置和大小。窗口变窄时在设置区内横向滚动，抄收结果只占下面，不能盖住上部。
         /// </summary>
+        /// <returns>无返回值。</returns>
         private void EnableSnapLayout()
         {
             AutoSize = false;
@@ -157,9 +158,8 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             groupBox4.Anchor = AnchorStyles.None;
             groupBox4.Dock = DockStyle.Fill;
             groupBox4.Padding = new Padding(8, 8, 8, 8);
-            answerBox.Dock = DockStyle.None;
-            answerBox.Anchor = AnchorStyles.None;
-            groupBox4.Resize += (_, _) => LayoutAnswerBox();
+            // Scale 会在父容器 Resize 后继续缩放子控件，交由最终布局按显示区域重新填充。
+            answerBox.Dock = DockStyle.Fill;
 
             rootLayout = new TableLayoutPanel
             {
@@ -185,6 +185,8 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             Shown += (_, _) => KeepAnswerVisible();
         }
 
+        /// <summary>调整设置区高度，为下方答案框预留可见空间。</summary>
+        /// <returns>无返回值。</returns>
         private void KeepAnswerVisible()
         {
             if (applyingLayout || settingsPanel == null || ClientSize.Height < 100)
@@ -197,7 +199,6 @@ group => group.Value // 取最后一个值（覆盖冲突键）
                 int height = Math.Min(SettingsRowHeight(), Math.Max(160, ClientSize.Height - answerMin));
                 if (rootLayout != null && Math.Abs(rootLayout.RowStyles[0].Height - height) > 0.5f)
                     rootLayout.RowStyles[0].Height = height;
-                LayoutAnswerBox();
             }
             finally
             {
@@ -214,22 +215,6 @@ group => group.Value // 取最后一个值（覆盖冲突键）
             int scrollRoom = needsHorizontalScroll ? SystemInformation.HorizontalScrollBarHeight + 16 : 0;
             return settingsHeight + scrollRoom;
         }
-
-        private void LayoutAnswerBox()
-        {
-            if (groupBox4.ClientSize.Width < 40 || groupBox4.ClientSize.Height < 40)
-                return;
-
-            var area = groupBox4.DisplayRectangle;
-            int top = Math.Max(area.Top, 28);
-            int left = Math.Max(area.Left, 8);
-            int width = Math.Max(40, groupBox4.ClientSize.Width - left - 8);
-            int height = Math.Max(answerBox.Font.Height + 12, groupBox4.ClientSize.Height - top - 8);
-            var bounds = new Rectangle(left, top, width, height);
-            if (answerBox.Bounds != bounds)
-                answerBox.SetBounds(bounds.X, bounds.Y, bounds.Width, bounds.Height);
-        }
-
 
         //答案
         string answer = "";
