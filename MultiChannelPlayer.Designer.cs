@@ -310,7 +310,7 @@ namespace CW
             filePanel.ForeColor = SystemColors.ControlText;
             filePanel.Location = new Point(16, 318);
             filePanel.Name = "filePanel";
-            filePanel.Padding = new Padding(0, 7, 0, 7);
+            filePanel.Padding = new Padding(0, 4, 0, 4);
             filePanel.RowCount = 1;
             filePanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             filePanel.Size = new Size(807, 42);
@@ -337,7 +337,7 @@ namespace CW
             loadFileBtn.Location = new Point(703, 7);
             loadFileBtn.Margin = new Padding(0);
             loadFileBtn.Name = "loadFileBtn";
-            loadFileBtn.Size = new Size(104, 28);
+            loadFileBtn.Size = new Size(104, 32);
             loadFileBtn.TabIndex = 0;
             loadFileBtn.Text = "选择文件";
             loadFileBtn.UseVisualStyleBackColor = false;
@@ -575,7 +575,7 @@ namespace CW
             randomGenerateBtn.Location = new Point(472, 6);
             randomGenerateBtn.Margin = new Padding(8, 6, 0, 0);
             randomGenerateBtn.Name = "randomGenerateBtn";
-            randomGenerateBtn.Size = new Size(104, 28);
+            randomGenerateBtn.Size = new Size(104, 32);
             randomGenerateBtn.TabIndex = 7;
             randomGenerateBtn.Text = "生成";
             randomGenerateBtn.UseVisualStyleBackColor = false;
@@ -850,7 +850,7 @@ namespace CW
             encodingBtn.Location = new Point(284, 6);
             encodingBtn.Margin = new Padding(0, 0, 12, 0);
             encodingBtn.Name = "encodingBtn";
-            encodingBtn.Size = new Size(104, 28);
+            encodingBtn.Size = new Size(104, 32);
             encodingBtn.TabIndex = 4;
             encodingBtn.Text = "编码设置";
             encodingBtn.UseVisualStyleBackColor = false;
