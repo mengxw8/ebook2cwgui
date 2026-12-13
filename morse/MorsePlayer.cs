@@ -15,7 +15,7 @@ namespace CW
     internal class MorsePlayer : WaveProvider16
     {
         private readonly ConcurrentQueue<short> audioQueue = new();
-        private readonly ConcurrentQueue<string> charQueue = new();
+        private readonly ConcurrentQueue<(string Text, MorseConfig? StartConfig)> charQueue = new();
         private readonly int sampleRate;
         private int frequency;
         public float Volume { get; set; }
@@ -228,6 +228,7 @@ namespace CW
         /// <param name="keys">编码规则</param>
         /// <param name="speed">速度</param>
         /// <param name="vaweMode">波形</param>
+        /// <returns>无返回值。</returns>
         public void AddMorseCode(string morseCode, Dictionary<char, string> keys, int speed,string vaweMode) {
             config = MorseConfig.Create(speed,vaweMode);
             UpdateConfig(config);
@@ -238,7 +239,7 @@ namespace CW
             string[] chars = morseCode.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             foreach (string c in chars)
             {
-                charQueue.Enqueue(c);
+                charQueue.Enqueue((c, null));
             }
         }
         public void AddMorseCode(string morseCode, Dictionary<char, string> keys, int speed)
@@ -246,6 +247,23 @@ namespace CW
             var waveform = string.IsNullOrWhiteSpace(config.Waveform) ? "正弦波" : config.Waveform;
             AddMorseCode(morseCode, keys, speed, waveform);
         }
+        /// <summary>将一轮听抄加入队列，读到首组时才应用该轮速度和波形。</summary>
+        /// <param name="message">含报头和报尾的完整报文。</param>
+        /// <param name="encoding">本次听抄共用的编码表。</param>
+        /// <param name="speed">本轮速度，单位 WPM。</param>
+        /// <param name="waveform">本轮波形。</param>
+        /// <returns>无返回值。</returns>
+        public void QueuePracticePass(string message, Dictionary<char, string> encoding, int speed, string waveform)
+        {
+            keys = encoding;
+            MorseConfig? startConfig = MorseConfig.Create(speed, waveform);
+            foreach (string group in message.ToUpperInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            {
+                charQueue.Enqueue((group, startConfig));
+                startConfig = null;
+            }
+        }
+
         private void ParseMusic()
         {
             parsingGroup = true;
@@ -253,11 +271,14 @@ namespace CW
             finally { parsingGroup = false; }
         }
 
+        /// <summary>取出下一组，先应用轮次配置，再生成该组音频。</summary>
+        /// <returns>无返回值。</returns>
         private void ParseNextGroup()
         {
-            var flag = charQueue.TryDequeue(out string? ch);
-            if (flag && ch != null)
+            if (charQueue.TryDequeue(out var group))
             {
+                if (group.StartConfig != null) UpdateConfig(group.StartConfig);
+                string ch = group.Text;
                 OnGroupPlay?.Invoke(ch);
 
                 //每个字母

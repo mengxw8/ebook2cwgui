@@ -27,9 +27,14 @@ public partial class CopyingPractice
         };
     }
 
-    private void BeginAnswerTracking()
+    /// <summary>按包含报头、正文和报尾的组数循环跟踪两轮高亮。</summary>
+    /// <param name="message">实际入队的完整报文。</param>
+    /// <returns>无返回值。</returns>
+    private void BeginAnswerTracking(string message)
     {
         StopAnswerTracking();
+        int groupCount = Regex.Count(message, @"\S+");
+        if (groupCount == 0) return;
         playbackHighlight = new PracticeAnswerHighlight(answer);
         answerHeaderGroups = Regex.Matches(msgStartTxb.Text, @"\S+").Count;
         playedAnswerGroup = -1;
@@ -43,7 +48,7 @@ public partial class CopyingPractice
                 BeginInvoke((Action)(() =>
                 {
                     if (generation != answerPlaybackGeneration || !trackingAnswerPlayback || IsDisposed || Disposing) return;
-                    playedAnswerGroup++;
+                    playedAnswerGroup = (playedAnswerGroup + 1) % groupCount;
                     UpdateAnswerHighlight();
                 }));
             }

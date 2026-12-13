@@ -355,7 +355,10 @@ namespace CW
 
 
 
-        //生成报文并播放
+        /// <summary>生成或读取报文并启动听抄。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void StartBtn_Click(object sender, EventArgs e)
         {
             startBtn.Enabled = false;
@@ -423,26 +426,7 @@ namespace CW
                 answer = answer.ToLower();
             }
 
-            //开始播放
-            player?.UpdateFrequency(Convert.ToInt32(toneBox.Value));
-            player?.UpdateConfig(MorseConfig.Create(Convert.ToInt32(speetBox.Value),waveList.Text));
-            //停止播放并清空播放内容
-            playerWave.Stop();
-            player?.Clean();
-            StopAnswerTracking();
-            NoiseSettingsChanged(sender, e);
-            BeginAnswerTracking();
-            player?.AddMorseCode(msgStartTxb.Text, Constant.allCharCode);
-            player?.AddMorseCode(answer, Constant.allCharCode);
-            player?.AddMorseCode(msgEndTxb.Text, Constant.allCharCode);
-            //如果是开启了显示答案的按钮，直接显示答案
-            if (showAnswerChb.Checked)
-            {
-                ShowAnswer();
-            }
-            playerWave.Play();
-
-
+            PlayAnswer(false);
 
             var fileName = DateTime.Now.ToUniversalTime().Ticks;
             string filePath = Constant.TempPath + fileName + ".txt";
@@ -455,19 +439,7 @@ namespace CW
             lastBookPath = filePath;
 
 
-            //解除封禁
-            pauseBtn.Enabled = true;
-            rePlayBtn.Enabled = true;
             startBtn.Enabled = true;
-            //处理校报逻辑
-
-            if (checkAnswerChb.Checked)
-            {
-                //开启定时器
-                timer1.Start();
-            }
-
-
         }
 
         private List<string> GetWords()
@@ -541,6 +513,10 @@ namespace CW
             return words;
         }
 
+        /// <summary>结束播放并打开答案核对窗口。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void SubmitAnswerBtn_Click(object sender, EventArgs e)
         {
             playerWave?.Stop();
@@ -548,7 +524,6 @@ namespace CW
             StopAnswerTracking();
 
 
-            timer1.Stop();
             if (answer == "")
             {
                 MessageBox.Show("请先开始抄收！");
@@ -559,12 +534,15 @@ namespace CW
 
         }
 
+        /// <summary>停止播放并清空剩余报文和校报。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void StopBtn_Click(object sender, EventArgs e)
         {
             playerWave?.Stop();
             player?.Clean();
             StopAnswerTracking();
-            timer1.Stop();
         }
 
         private void ExportBtn_Click(object sender, EventArgs e)
@@ -654,21 +632,6 @@ namespace CW
             }
         }
 
-        private void Timer1_Tick(object sender, EventArgs e)
-        {
-
-            if (playerWave.PlaybackState == PlaybackState.Stopped)
-            {
-                //结束了，需要进行校报
-                player?.UpdateConfig(MorseConfig.Create(Convert.ToInt32(speetBox.Value),waveList.Text));
-                BeginAnswerTracking();
-                player?.AddMorseCode(msgStartTxb.Text, Constant.allCharCode);
-                player?.AddMorseCode(answer, Constant.allCharCode);
-                player?.AddMorseCode(msgEndTxb.Text, Constant.allCharCode);
-                timer1.Stop();
-            }
-        }
-
         private void CopyingPractice_FormClosed(object sender, FormClosedEventArgs e)
         {
             playerWave?.Stop();
@@ -681,11 +644,13 @@ namespace CW
                 Directory.Delete(Path.GetDirectoryName(lastBookPath) ?? "", true);
             }
         }
+        /// <summary>将建议校报速度限制在控件允许的范围内。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void SpeetBox_ValueChanged(object sender, EventArgs e)
         {
             checkAnserSpeed.Value = Math.Clamp(speetBox.Value + 2, checkAnserSpeed.Minimum, checkAnserSpeed.Maximum);
-            player?.UpdateConfig(MorseConfig.Create(Convert.ToInt16(speetBox.Value),waveList.Text));
-            //
         }
 
         private void ClearAnswer()
@@ -707,31 +672,48 @@ namespace CW
             continuePlayBtn.Enabled = true;
             pauseBtn.Enabled = false;
         }
+        /// <summary>从暂停位置继续当前轮次。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void ContinuePlayBtn_Click(object sender, EventArgs e)
         {
-            Mp3Player.ContinuePlay();
             playerWave.Play();
             continuePlayBtn.Enabled = false;
             pauseBtn.Enabled = true;
-            if (checkAnswerChb.Checked)
-            {
-                timer1.Start();
-            }
         }
 
+        /// <summary>使用当前设置重播上一次报文。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void ResumeBtn_Click(object sender, EventArgs e)
         {
+            PlayAnswer(true);
+        }
+
+        /// <summary>按当前设置播放已有报文，启用校报时追加一轮。</summary>
+        /// <param name="replay">重播时在正文前保留半秒静音。</param>
+        /// <returns>无返回值。</returns>
+        private void PlayAnswer(bool replay)
+        {
+            if (string.IsNullOrWhiteSpace(answer)) return;
             playerWave.Stop();
-            player?.Clean();
-            StopAnswerTracking();
-            //重播前先静默500ms显得没那么急
-            player?.Mute(500);
-            player?.UpdateConfig(MorseConfig.Create(Convert.ToInt16(speetBox.Value),waveList.Text));
-            BeginAnswerTracking();
-            player?.AddMorseCode(msgStartTxb.Text, Constant.allCharCode);
-            player?.AddMorseCode(answer, Constant.allCharCode);
-            player?.AddMorseCode(msgEndTxb.Text, Constant.allCharCode);
+            player.Clean();
+            player.UpdateFrequency((int)toneBox.Value);
+            NoiseSettingsChanged(this, EventArgs.Empty);
+            if (replay) player.Mute(500);
+            string message = $"{msgStartTxb.Text} {answer} {msgEndTxb.Text}";
+            BeginAnswerTracking(message);
+            player.QueuePracticePass(message, Constant.allCharCode, (int)speetBox.Value, waveList.Text);
+            if (checkAnswerChb.Checked)
+                player.QueuePracticePass(message, Constant.allCharCode, (int)checkAnserSpeed.Value, waveList.Text);
+
+            if (showAnswerChb.Checked) ShowAnswer();
             playerWave.Play();
+            pauseBtn.Enabled = true;
+            continuePlayBtn.Enabled = false;
+            rePlayBtn.Enabled = true;
         }
 
         private void NeRbtn_CheckedChanged(object sender, EventArgs e)
@@ -746,14 +728,20 @@ namespace CW
             neBox.Enabled = false;
         }
 
+        /// <summary>初始化默认练习模式、波形和校报速度。</summary>
+        /// <param name="sender">触发事件的控件。</param>
+        /// <param name="e">事件数据。</param>
+        /// <returns>无返回值。</returns>
         private void CopyingPractice_Load(object sender, EventArgs e)
         {
             // 获取当前程序集的版本
             Assembly currentAssembly = Assembly.GetExecutingAssembly();
             Version version = currentAssembly.GetName().Version ?? new Version(1, 0, 0, 0);
             this.Text = this.Text + " V" + version;
+            radioButton1.Checked = true;
             playerWave.Init(player);
             waveList.SelectedIndex = 0;
+            SpeetBox_ValueChanged(speetBox, EventArgs.Empty);
             NoiseSettingsChanged(sender, e);
         }
 
@@ -834,9 +822,6 @@ namespace CW
             NoiseSettingsChanged(sender, e);
         }
 
-        private void waveList_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            player?.UpdateConfig(MorseConfig.Create(Convert.ToInt16(speetBox.Value),waveList.Text));
-        }
+
     }
 }

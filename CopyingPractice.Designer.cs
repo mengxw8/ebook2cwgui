@@ -79,7 +79,6 @@
             stopBtn = new Button();
             groupBox4 = new GroupBox();
             answerBox = new RichTextBox();
-            timer1 = new System.Windows.Forms.Timer(components);
             groupBox5 = new GroupBox();
             rePlayBtn = new Button();
             continuePlayBtn = new Button();
@@ -413,7 +412,6 @@
             waveList.Name = "waveList";
             waveList.Size = new Size(100, 32);
             waveList.TabIndex = 42;
-            waveList.SelectedIndexChanged += waveList_SelectedIndexChanged;
             // 
             // label5
             // 
@@ -701,11 +699,6 @@
             answerBox.TabIndex = 5;
             answerBox.Text = " ";
             // 
-            // timer1
-            // 
-            timer1.Interval = 5000;
-            timer1.Tick += Timer1_Tick;
-            // 
             // groupBox5
             // 
             groupBox5.Controls.Add(rePlayBtn);
@@ -839,7 +832,6 @@
         private CheckBox showAnswerChb;
         private NumericUpDown checkAnserSpeed;
         private CheckBox checkAnswerChb;
-        private System.Windows.Forms.Timer timer1;
         private NumericUpDown extraWordSpacing;
         private Label label6;
         private RadioButton radioButton6;
