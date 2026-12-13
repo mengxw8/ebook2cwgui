@@ -59,6 +59,13 @@ internal static class ThemeManager
         catch { return AppTheme.Light; }
     }
 
+    /// <summary>递归应用主题并让按钮为当前文字保留足够空间。</summary>
+    /// <param name="control">需要设置样式的控件。</param>
+    /// <param name="back">普通控件的背景色。</param>
+    /// <param name="fore">文字颜色。</param>
+    /// <param name="input">输入控件的背景色。</param>
+    /// <param name="accent">按钮边框强调色。</param>
+    /// <returns>无返回值。</returns>
     private static void ApplyControl(Control control, Color back, Color fore, Color input, Color accent)
     {
         control.BackColor = back;
@@ -68,6 +75,9 @@ internal static class ThemeManager
         if (control is Button button)
         {
             button.FlatStyle = FlatStyle.Flat;
+            // 让 WinForms 计算当前字体、边框和内边距所需的完整尺寸，保留设计器预留的更大点击区域。
+            button.AutoSizeMode = AutoSizeMode.GrowOnly;
+            button.AutoSize = true;
             button.FlatAppearance.BorderColor = accent;
         }
         foreach (Control child in control.Controls)
