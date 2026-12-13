@@ -94,6 +94,10 @@ namespace CW
             }
         }
 
+        /// <summary>校验转换设置并异步调用 ebook2cw。</summary>
+        /// <param name="sender">开始转换按钮。</param>
+        /// <param name="e">点击事件数据。</param>
+        /// <returns>无返回值，转换结果显示在提示框中。</returns>
         private async void ConvertBtn_Click(object sender, EventArgs e)
         {
             //校验数据
@@ -229,39 +233,28 @@ namespace CW
             {
                 args.Add("p","");
             }
-            //其余参数
-            var parameters= parametersTxb.Text;
-            if (parameters != "") {
-                args.Add(parameters,"");
-            }
-
-            //构建命令
-            var param = "";
-            // 遍历字典
-            foreach (var pair in args)
-            {
-                param += QuoteArgument("-" + pair.Key) + " ";
-                if (pair.Value != "") {
-                    param += QuoteArgument(pair.Value) + " ";
-                }
-            }
-
-            param += QuoteArgument(inputFile);
-            Console.WriteLine(param);
-
-            ProcessStartInfo startInfo = new()
+            var startInfo = new ProcessStartInfo
             {
                 FileName = Path.Combine(AppContext.BaseDirectory, "ebook2cw.exe"),
-                Arguments = param,
-                UseShellExecute = false,    //是否使用操作系统的shell启动
-                //RedirectStandardInput = true;      //接受来自调用程序的输入     
-                RedirectStandardOutput = true,    //由调用程序获取输出信息
-                CreateNoWindow = true,          //不显示调用程序的窗口 
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                CreateNoWindow = true
             };
-
-
-            //创建进程对象   
-
+            // 由运行库转义每个参数，避免路径、元数据或附加选项被合并成一个参数。
+            foreach (var pair in args)
+            {
+                startInfo.ArgumentList.Add("-" + pair.Key);
+                if (pair.Value.Length > 0)
+                    startInfo.ArgumentList.Add(pair.Value);
+            }
+            var error = AppendExtraOptions(parametersTxb.Text, args.Keys, startInfo.ArgumentList);
+            if (error != null)
+            {
+                MessageBox.Show(this, error, "附加参数", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                parametersTxb.Focus();
+                return;
+            }
+            startInfo.ArgumentList.Add(inputFile);
 
             ConvertBtn.Enabled = false;
             try
@@ -325,32 +318,32 @@ namespace CW
             }         
         }
 
-        // ebook2cw 的文件路径和元数据可能包含空格或引号，统一按 Windows 命令行规则转义。
-        private static string QuoteArgument(string value)
+        /// <summary>解析独立的短选项与可选参数值，兼容首个选项不带短横线的旧写法。</summary>
+        /// <param name="text">附加参数文本，含空格的值用双引号包裹。</param>
+        /// <param name="configured">界面已设置的选项名，区分大小写。</param>
+        /// <param name="arguments">待启动进程的参数列表，失败时调用方丢弃该列表。</param>
+        /// <returns>成功时返回 null，否则返回可供显示的错误说明。</returns>
+        internal static string? AppendExtraOptions(string text, IEnumerable<string> configured, IList<string> arguments)
         {
-            var quoted = new StringBuilder("\"");
-            int backslashes = 0;
-            foreach (char character in value)
+            var seen = new HashSet<string>(configured, StringComparer.Ordinal);
+            var remaining = text.Trim();
+            bool first = true;
+            while (remaining.Length > 0)
             {
-                if (character == '\\')
-                {
-                    backslashes++;
-                    continue;
-                }
-                if (character == '\"')
-                {
-                    quoted.Append('\\', backslashes * 2 + 1);
-                }
-                else
-                {
-                    quoted.Append('\\', backslashes);
-                }
-                quoted.Append(character);
-                backslashes = 0;
+                var match = System.Text.RegularExpressions.Regex.Match(remaining,
+                    "^(-?)([A-Za-z])(?=\\s|$)(?:\\s+(?:\"([^\"]*)\"|((?!-[A-Za-z])[^\\s\"]+)))?(?=\\s|$)");
+                if (!match.Success || (!first && match.Groups[1].Length == 0))
+                    return "请用空格分隔选项，例如 -b 64 -s 44100，含空格的值请用双引号包裹。";
+                var name = match.Groups[2].Value;
+                if (!seen.Add(name))
+                    return $"参数 -{name} 已设置，请勿重复填写。";
+                arguments.Add("-" + name);
+                if (match.Groups[3].Success || match.Groups[4].Success)
+                    arguments.Add(match.Groups[3].Success ? match.Groups[3].Value : match.Groups[4].Value);
+                first = false;
+                remaining = remaining[match.Length..].TrimStart();
             }
-            // 结尾反斜杠紧邻关闭引号，必须翻倍。
-            quoted.Append('\\', backslashes * 2);
-            return quoted.Append('\"').ToString();
+            return null;
         }
 
         private void Convert_Load(object sender, EventArgs e)
