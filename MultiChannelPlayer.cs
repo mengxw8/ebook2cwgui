@@ -125,6 +125,10 @@ namespace CW
         private ChannelLane? Selected =>
             channelList.SelectedItems.Count == 0 ? null : channelList.SelectedItems[0].Tag as ChannelLane;
 
+        /// <summary>新增通道并选中，无返回值。</summary>
+        /// <param name="filePath">初始文件路径，空值表示不加载文件。</param>
+        /// <param name="isPrimary">是否为主路，未指定时仅首路为主路。</param>
+        /// <param name="loop">是否循环播放。</param>
         private void AddLane(string? filePath = null, bool? isPrimary = null, bool loop = false)
         {
             if (lanes.Count >= MaxChannels)
@@ -146,7 +150,6 @@ namespace CW
             };
             if (!string.IsNullOrWhiteSpace(filePath))
                 ApplyFile(lane, filePath, rename: true);
-            lane.Voice.IsPrimary = lane.IsPrimary;
             lane.Voice.Loop = lane.Loop;
             lanes.Add(lane);
             var item = new ListViewItem(lane.Name);
@@ -162,6 +165,7 @@ namespace CW
             UpdateTransport();
         }
 
+        /// <summary>删除通道并按需将首路设为主路（无参数，无返回值）。</summary>
         private void DeleteSelected()
         {
             if (state != PlayState.Stopped || Selected is not ChannelLane lane || lanes.Count <= 1)
@@ -171,15 +175,12 @@ namespace CW
             lanes.RemoveAt(index);
             channelList.Items.RemoveAt(index);
             if (!lanes.Any(item => item.IsPrimary))
-            {
                 lanes[0].IsPrimary = true;
-                lanes[0].Voice.IsPrimary = true;
-            }
 
             RefreshRows();
             int next = Math.Min(index, lanes.Count - 1);
             channelList.Items[next].Selected = true;
-            UpdateTransport();
+            LoadEditor();
         }
 
         private void MoveSelected(int delta)
@@ -214,6 +215,7 @@ namespace CW
             return item;
         }
 
+        /// <summary>根据所选通道更新参数和编辑权限（无参数，无返回值）。</summary>
         private void LoadEditor()
         {
             var lane = Selected;
@@ -253,7 +255,7 @@ namespace CW
             nameBox.Text = lane.Name;
             primaryCheck.Checked = lane.IsPrimary;
             loopCheck.Checked = lane.Loop;
-            muteCheck.Checked = lane.IsPrimary ? false : lane.Muted;
+            muteCheck.Checked = lane.Muted;
             speedBox.Value = lane.Speed;
             frequencyBox.Value = lane.Frequency;
             waveformBox.SelectedItem = waveformBox.Items.Contains(lane.Waveform) ? lane.Waveform : "正弦波";
@@ -284,6 +286,7 @@ namespace CW
             RefreshRows();
         }
 
+        /// <summary>切换主路并刷新编辑状态（无参数，无返回值）。</summary>
         private void ApplyPrimary()
         {
             if (suppressEditor || Selected is not ChannelLane lane || state != PlayState.Stopped)
@@ -301,11 +304,9 @@ namespace CW
             }
 
             foreach (var item in lanes)
-            {
                 item.IsPrimary = item == lane;
-                item.Voice.IsPrimary = item.IsPrimary;
-            }
             RefreshRows();
+            LoadEditor();
         }
 
         private void ApplyLoop()
@@ -316,23 +317,14 @@ namespace CW
             lane.Voice.Loop = lane.Loop;
         }
 
+        /// <summary>同步所选通道的静音状态（无参数，无返回值）。</summary>
         private void ApplyMute()
         {
             if (suppressEditor || Selected is not ChannelLane lane)
                 return;
-            if (lane.IsPrimary)
-            {
-                suppressEditor = true;
-                muteCheck.Checked = false;
-                suppressEditor = false;
-                lane.Muted = false;
-                lane.Voice.Muted = false;
-                RefreshRows();
-                return;
-            }
             lane.Muted = muteCheck.Checked;
-            // 主路永远不静音，确保从配置文件恢复后仍满足规则。
-            lane.Voice.Muted = lane.IsPrimary ? false : lane.Muted;
+            if (muteCheck.Checked != lane.Muted)
+                LoadEditor();
             RefreshRows();
         }
 
@@ -730,6 +722,8 @@ namespace CW
             }
         }
 
+        /// <summary>准备各通道并尝试开始播放（无参数）。</summary>
+        /// <returns>成功启动时返回 true。</returns>
         private bool TryStartSession()
         {
             ReloadUneditedFiles();
@@ -742,10 +736,7 @@ namespace CW
 
             foreach (var lane in lanes)
             {
-                lane.Voice.IsPrimary = lane.IsPrimary;
                 lane.Voice.Loop = lane.Loop;
-                // 主路永远不静音，确保从配置文件恢复后仍满足规则。
-                lane.Voice.Muted = lane.IsPrimary ? false : lane.Muted;
                 if (lane.IsAudio)
                 {
                     try { lane.Voice.PrepareAudio(lane.AudioPath, lane.Volume / 100f); }
@@ -1014,6 +1005,8 @@ namespace CW
             }
         }
 
+        /// <summary>生成导出快照（无参数）。</summary>
+        /// <returns>导出用通道列表。</returns>
         private List<ChannelMixSource> SnapshotMix()
         {
             var sources = lanes.Select(lane => new ChannelMixSource
@@ -1029,10 +1022,13 @@ namespace CW
                 NoiseSnr = lane.NoiseSnr,
                 IsPrimary = lane.IsPrimary,
                 Loop = lane.Loop,
-                Muted = lane.IsPrimary ? false : lane.Muted,
+                Muted = lane.Muted,
             }).ToList();
             if (sources.Count > 0 && !sources.Exists(item => item.IsPrimary))
+            {
                 sources[0].IsPrimary = true;
+                sources[0].Muted = false;
+            }
             return sources;
         }
 
@@ -1102,6 +1098,7 @@ namespace CW
             File.WriteAllText(dialog.FileName, JsonConvert.SerializeObject(preset, Formatting.Indented));
         }
 
+        /// <summary>读取预设并确保只有一个主路（无参数，无返回值）。</summary>
         private void OpenPreset()
         {
             if (state != PlayState.Stopped)
@@ -1152,9 +1149,6 @@ namespace CW
                     seen = true;
                 }
             }
-
-            foreach (var lane in loaded)
-                lane.Voice.IsPrimary = lane.IsPrimary;
 
             lanes.Clear();
             lanes.AddRange(loaded);
@@ -1214,9 +1208,23 @@ namespace CW
         public int Speed { get; set; } = 20;
         public string Waveform { get; set; } = "正弦波";
         public int Frequency { get; set; } = 600;
-        public bool IsPrimary { get; set; }
+        // 直接使用播放引擎的状态，手动切换、删除补位和预设恢复均先解除主路静音。
+        public bool IsPrimary
+        {
+            get => Voice.IsPrimary;
+            set
+            {
+                if (value)
+                    Voice.Muted = false;
+                Voice.IsPrimary = value;
+            }
+        }
         public bool Loop { get; set; }
-        public bool Muted { get; set; }
+        public bool Muted
+        {
+            get => Voice.Muted;
+            set => Voice.Muted = !IsPrimary && value;
+        }
         public int RandomGroupSize { get; set; } = 4;
         public int RandomGroupCount { get; set; } = 10;
         public bool RandomUniqueInGroup { get; set; }
@@ -1228,6 +1236,9 @@ namespace CW
         public bool IsAudio => !string.IsNullOrWhiteSpace(AudioPath);
         public ChannelVoice Voice { get; } = new(600, 20, "正弦波");
 
+        /// <summary>从预设恢复通道及其播放状态。</summary>
+        /// <param name="item">要恢复的单路配置。</param>
+        /// <returns>已应用主路静音约束的通道。</returns>
         public static ChannelLane FromPreset(MultiChannelPresetItem item)
         {
             int encodingType = item.EncodingType is 1 or 2 or 3 ? item.EncodingType : 0;
@@ -1261,7 +1272,7 @@ namespace CW
                 IsPrimary = item.IsPrimary,
                 Loop = item.Loop,
                 // 兼容旧配置：主路的静音标记一律忽略。
-                Muted = item.IsPrimary ? false : item.Muted,
+                Muted = item.Muted,
                 RandomGroupSize = item.RandomGroupSize < 1 ? 4 : Math.Clamp(item.RandomGroupSize, 1, 40),
                 RandomGroupCount = item.RandomGroupCount < 1 ? 10 : Math.Clamp(item.RandomGroupCount, 1, 500),
                 RandomUniqueInGroup = item.RandomUniqueInGroup,
@@ -1271,10 +1282,7 @@ namespace CW
                 RandomSymbols = item.RandomSymbols,
                 RandomCustom = item.RandomCustom ?? "",
             };
-            lane.Voice.IsPrimary = lane.IsPrimary;
             lane.Voice.Loop = lane.Loop;
-            // 主路永远不静音，确保从配置文件恢复后仍满足规则。
-            lane.Voice.Muted = lane.IsPrimary ? false : lane.Muted;
             if (!lane.IsAudio && !string.IsNullOrWhiteSpace(lane.FilePath) && File.Exists(lane.FilePath))
             {
                 try
